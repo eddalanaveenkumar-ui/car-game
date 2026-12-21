@@ -6,7 +6,7 @@
 
 <meta name="viewport"
 content="width=device-width,initial-scale=1,
-maximum-scale=1,user-scalable=no">
+maximum-scale=1,user-scalable=no,viewport-fit=cover">
 
 <title>Aether Racers — Fantasy Grand Prix</title>
 
@@ -804,6 +804,361 @@ option{
     font-size:36px;
   }
 }
+/* ==========================================
+   MOBILE LANDSCAPE EXPERIENCE
+========================================== */
+
+html,body{
+  overscroll-behavior:none;
+}
+
+body{
+  -webkit-tap-highlight-color:transparent;
+}
+
+#speedLines{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:4;
+  opacity:0;
+  transition:opacity .18s linear;
+}
+
+#rotateDevice{
+  position:fixed;
+  inset:0;
+  z-index:999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:22px;
+  text-align:center;
+  background:radial-gradient(
+    ellipse at center,
+    #1d1c4cf5,
+    #060718f8
+  );
+}
+
+body.touch-mode.portrait #rotateDevice{
+  display:flex;
+}
+
+body.touch-mode.portrait #hud,
+body.touch-mode.portrait #touch{
+  display:none !important;
+}
+
+#rotateDevice .rotatePanel{
+  width:100%;
+  max-width:330px;
+}
+
+#rotateDevice .rotateIcon{
+  font-size:56px;
+  line-height:1;
+  animation:rotateNudge 2.6s ease-in-out infinite;
+}
+
+#rotateDevice h2{
+  font-size:21px;
+  font-style:italic;
+  letter-spacing:2px;
+  color:#ffdc54;
+  text-shadow:0 3px 0 #a35a1c;
+  margin:10px 0 10px;
+}
+
+#rotateDevice p{
+  color:#c3cdec;
+  font-size:13px;
+  line-height:1.65;
+  margin:0 0 18px;
+}
+
+#rotateDevice button{
+  width:100%;
+  min-height:52px;
+  background:linear-gradient(130deg,#ffda34,#ff802e);
+  color:#2f1f1c;
+}
+
+@keyframes rotateNudge{
+  0%,42%{transform:rotate(0deg)}
+  68%,100%{transform:rotate(-90deg)}
+}
+
+/* Comfortable tap targets on touch devices */
+
+body.touch-mode button{
+  min-height:48px;
+}
+
+body.touch-mode .color{
+  width:46px;
+  height:46px;
+}
+
+body.touch-mode #carColors{
+  gap:11px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+
+body.touch-mode #worldNavigation button{
+  width:52px;
+  height:48px;
+}
+
+body.touch-mode #levelGrid{
+  gap:9px;
+}
+
+body.touch-mode .levelButton{
+  min-height:54px;
+  padding:14px 4px;
+  font-size:20px;
+}
+
+body.touch-mode #start{
+  min-height:58px;
+  font-size:17px;
+}
+
+body.touch-mode #resetProgress{
+  min-height:46px;
+}
+
+body.touch-mode #menu #start{
+  position:sticky;
+  bottom:0;
+  z-index:3;
+  box-shadow:
+    0 -14px 22px #0b0a26d9,
+    0 8px 24px #ff9a3450;
+}
+
+body.touch-mode select{
+  min-height:50px;
+  font-size:15px;
+}
+
+body.touch-mode #topButtons{
+  top:calc(10px + env(safe-area-inset-top));
+  gap:7px;
+}
+
+body.touch-mode #topButtons button{
+  min-width:46px;
+  min-height:46px;
+  font-size:17px;
+  border-radius:16px;
+}
+
+/* In-race HUD, compacted for phone screens */
+
+body.touch-mode #help{
+  display:none;
+}
+
+body.touch-mode #raceInfo{
+  top:calc(8px + env(safe-area-inset-top));
+  left:calc(8px + env(safe-area-inset-left));
+  min-width:0;
+  padding:8px 11px;
+  border-radius:13px;
+}
+
+body.touch-mode #levelHud{
+  font-size:9px;
+  letter-spacing:.5px;
+  margin-bottom:3px;
+}
+
+body.touch-mode #position{
+  font-size:27px;
+  line-height:1;
+}
+
+body.touch-mode #lap{
+  font-size:11px;
+}
+
+body.touch-mode #timer{
+  font-size:11px;
+  margin-top:3px;
+}
+
+body.touch-mode #coinHud{
+  font-size:11px !important;
+  margin-top:3px !important;
+}
+
+body.touch-mode #leaderboard{
+  top:calc(8px + env(safe-area-inset-top));
+  right:calc(8px + env(safe-area-inset-right));
+  width:96px;
+  padding:7px 8px;
+  border-radius:13px;
+}
+
+body.touch-mode .leader{
+  font-size:9.5px;
+  gap:5px;
+  margin:3px 0;
+}
+
+body.touch-mode .dot{
+  width:7px;
+  height:7px;
+}
+
+body.touch-mode #speedPanel{
+  width:102px;
+  padding:6px 9px;
+  left:50%;
+  right:auto;
+  bottom:calc(8px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  border-radius:13px;
+  text-align:center;
+}
+
+body.touch-mode #speed{
+  font-size:26px;
+}
+
+body.touch-mode #unit{
+  font-size:8px;
+  letter-spacing:2px;
+}
+
+body.touch-mode #speedPanel .small{
+  display:none;
+}
+
+body.touch-mode #nitroTrack{
+  height:6px;
+  margin-top:5px;
+}
+
+body.touch-mode #map{
+  width:68px;
+  height:68px;
+  left:50%;
+  right:auto;
+  top:calc(64px + env(safe-area-inset-top));
+  bottom:auto;
+  transform:translateX(-50%);
+  border-width:1px;
+}
+
+body.touch-mode #zone{
+  top:44%;
+  font-size:10px;
+  letter-spacing:2px;
+}
+
+body.touch-mode #message{
+  top:47%;
+  bottom:auto;
+  font-size:13px;
+}
+
+body.touch-mode #countdown{
+  font-size:clamp(56px,13vh,120px);
+}
+
+/* Touch pad: big, spaced for thumbs, clear pressed state */
+
+body.touch-mode #touch{
+  left:calc(12px + env(safe-area-inset-left));
+  right:calc(12px + env(safe-area-inset-right));
+  bottom:calc(10px + env(safe-area-inset-bottom));
+  gap:10px;
+}
+
+body.touch-mode .touchCluster{
+  display:flex;
+  gap:10px;
+  pointer-events:none;
+}
+
+body.touch-mode .touchCluster.pedals{
+  flex-direction:column;
+  align-items:flex-end;
+}
+
+body.touch-mode #touch .actions,
+body.touch-mode #touch .drive{
+  display:flex;
+  gap:10px;
+}
+
+body.touch-mode #touch .actions{
+  margin-bottom:9px;
+}
+
+body.touch-mode #touch button{
+  width:74px;
+  height:74px;
+  font-size:24px;
+  border-width:2px;
+  background:#12173bde;
+  box-shadow:0 6px 18px #050a1f66;
+  transition:transform .08s ease,filter .12s ease;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+body.touch-mode #touch .steer button{
+  border-radius:22px;
+  background:#232a5fde;
+}
+
+body.touch-mode #touch .boost,
+body.touch-mode #touch .drift{
+  width:71px;
+  height:47px;
+  min-height:47px;
+  border-radius:16px;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+body.touch-mode #touch .boost.ready{
+  box-shadow:0 0 0 2px #7ff0ff,0 0 22px #35e6ff99;
+}
+
+body.touch-mode #touch .brake{
+  width:74px;
+  height:74px;
+  border-radius:26px;
+}
+
+body.touch-mode #touch .gas{
+  width:88px;
+  height:88px;
+  border-radius:30px;
+  font-size:26px;
+}
+
+body.touch-mode #touch button.active,
+body.touch-mode #touch button:active{
+  transform:scale(.93);
+  filter:brightness(1.3);
+}
+
+@media (prefers-reduced-motion:reduce){
+  #rotateDevice .rotateIcon{
+    animation:none;
+  }
+}
+
 </style>
 </head>
 
@@ -903,6 +1258,8 @@ option{
 
 <div id="effect"></div>
 
+<canvas id="speedLines"></canvas>
+
 <div id="hud">
 
   <div class="glass" id="raceInfo">
@@ -949,22 +1306,48 @@ option{
 
 <div id="touch">
 
-  <div class="touchRow">
-    <button data-key="left">◀</button>
-    <button data-key="right">▶</button>
+  <div class="touchCluster steer">
+
+    <button data-key="left" aria-label="Steer left">◀</button>
+    <button data-key="right" aria-label="Steer right">▶</button>
+
   </div>
 
-  <div>
+  <div class="touchCluster pedals">
 
-    <div class="touchRow" style="margin-bottom:8px">
+    <div class="actions">
+
       <button class="drift" data-key="drift">DRIFT</button>
       <button class="boost" data-key="boost">NITRO</button>
+
     </div>
 
-    <div class="touchRow">
-      <button class="brake" data-key="down">▼</button>
-      <button class="gas" data-key="up">▲</button>
+    <div class="drive">
+
+      <button class="brake" data-key="down" aria-label="Brake">▼</button>
+      <button class="gas" data-key="up" aria-label="Accelerate">▲</button>
+
     </div>
+
+  </div>
+
+</div>
+
+<div id="rotateDevice">
+
+  <div class="rotatePanel">
+
+    <div class="rotateIcon">📱</div>
+
+    <h2>ROTATE TO LANDSCAPE</h2>
+
+    <p>
+      Aether Racers is built for landscape racing.
+      Turn your phone sideways, then tap below to go
+      fullscreen and lock the racing view.
+    </p>
+
+    <button id="rotateFullscreen">GO FULLSCREEN</button>
 
   </div>
 
@@ -4968,6 +5351,13 @@ function updateHUD(dt){
   $("nitro").style.width=
     player.nitro+"%";
 
+  if(nitroButton){
+    nitroButton.classList.toggle(
+      "ready",
+      player.nitro>55&&!player.boosting
+    );
+  }
+
   $("timer").textContent=
     formatTime(
       player.finished
@@ -5300,7 +5690,8 @@ function clearControls(){
 
 function showTouch(){
   $("touch").style.display=
-    matchMedia("(pointer:coarse)").matches
+    touchMode&&
+    !document.body.classList.contains("portrait")
       ?"flex":"none";
 }
 
@@ -5688,8 +6079,7 @@ $("soundButton").onclick=()=>{
 
 $("fullButton").onclick=()=>{
   if(!document.fullscreenElement){
-    document.documentElement
-      .requestFullscreen?.();
+    requestLandscapeMode();
   }else{
     document.exitFullscreen?.();
   }
@@ -6035,6 +6425,8 @@ function animate(now){
     updateHUD(dt);
   }
 
+  updateSpeedLines(animationDt);
+
   updateAudio();
 
   sky.position.copy(camera.position);
@@ -6050,6 +6442,16 @@ window.addEventListener("resize",()=>{
   renderer.setSize(
     innerWidth,innerHeight
   );
+
+  resizeSpeedLines();
+  syncOrientation();
+
+  if(
+    player&&
+    document.body.classList.contains("touch-mode")
+  ){
+    showTouch();
+  }
 });
 
 // ==========================================================
@@ -6516,6 +6918,311 @@ $("resetProgress").onclick=()=>{
   location.replace(url.href);
 
 };
+
+// ==========================================================
+// MOBILE LANDSCAPE + TOUCH COMFORT
+// ==========================================================
+
+const touchMode=
+  matchMedia("(pointer:coarse)").matches||
+  (
+    (navigator.maxTouchPoints||0)>0&&
+    !matchMedia("(hover:hover)").matches
+  );
+
+const nitroButton=
+  document.querySelector("#touch .boost");
+
+document.body.classList.toggle(
+  "touch-mode",touchMode
+);
+
+function requestLandscapeMode(){
+
+  if(!touchMode)return;
+
+  try{
+
+    if(
+      !document.fullscreenElement&&
+      document.documentElement.requestFullscreen
+    ){
+
+      document.documentElement
+        .requestFullscreen()
+        .catch(()=>{});
+
+    }
+
+  }catch(error){}
+
+  try{
+
+    if(screen.orientation?.lock){
+
+      screen.orientation
+        .lock("landscape")
+        .catch(()=>{});
+
+    }
+
+  }catch(error){}
+
+}
+
+function syncOrientation(){
+
+  const portrait=
+    innerHeight>innerWidth;
+
+  document.body.classList.toggle(
+    "portrait",touchMode&&portrait
+  );
+
+  document.body.classList.toggle(
+    "landscape",touchMode&&!portrait
+  );
+
+  if(
+    touchMode&&
+    portrait&&
+    (state==="racing"||state==="countdown")
+  ){
+
+    clearControls();
+
+    pauseGame();
+
+  }
+
+}
+
+syncOrientation();
+
+window.addEventListener(
+  "orientationchange",
+  ()=>setTimeout(syncOrientation,220)
+);
+
+screen.orientation
+  ?.addEventListener?.("change",syncOrientation);
+
+$("rotateFullscreen").onclick=
+  requestLandscapeMode;
+
+$("start").addEventListener(
+  "click",requestLandscapeMode
+);
+
+// Physical feedback and pressed state for the touch pad.
+
+document.querySelectorAll("#touch [data-key]")
+  .forEach(button=>{
+
+    button.addEventListener(
+      "pointerdown",()=>{
+
+        button.classList.add("active");
+
+        if(navigator.vibrate){
+
+          navigator.vibrate(9);
+
+        }
+
+      }
+    );
+
+    const release=()=>{
+      button.classList.remove("active");
+    };
+
+    button.addEventListener("pointerup",release);
+    button.addEventListener("pointercancel",release);
+    button.addEventListener(
+      "lostpointercapture",release
+    );
+
+  });
+
+$("touch").addEventListener(
+  "contextmenu",event=>event.preventDefault()
+);
+
+// ==========================================================
+// SPEED LINES
+// ==========================================================
+
+const speedCanvas=$("speedLines");
+
+const speedCtx=speedCanvas.getContext("2d");
+
+const speedStreaks=[];
+
+for(let i=0;i<46;i++){
+
+  speedStreaks.push({
+
+    angle:Math.random()*TAU,
+    radius:.38+Math.random()*.72,
+    length:.07+Math.random()*.22,
+    drift:.55+Math.random()*.9,
+    width:.7+Math.random()*1.4,
+    alpha:.4+Math.random()*.6
+
+  });
+
+}
+
+let speedLevel=0;
+
+function resizeSpeedLines(){
+
+  const ratio=Math.min(devicePixelRatio||1,2);
+
+  speedCanvas.width=
+    Math.round(innerWidth*ratio);
+
+  speedCanvas.height=
+    Math.round(innerHeight*ratio);
+
+  speedCtx.setTransform(
+    ratio,0,0,ratio,0,0
+  );
+
+}
+
+resizeSpeedLines();
+
+function updateSpeedLines(dt){
+
+  let target=0;
+
+  if(state==="racing"){
+
+    // Lines fade in from cruising speed and build up from there.
+    target=clamp(
+      (player.speed*3.6-45)/120,
+      0,1
+    );
+
+    if(player.boosting){
+
+      target=clamp(target+.26,0,1);
+
+    }
+
+    if(player.magicTime>0){
+
+      target=Math.max(target,.82);
+
+    }
+
+  }else if(state==="countdown"){
+
+    target=.1;
+
+  }
+
+  speedLevel=mix(
+    speedLevel,target,
+    1-Math.exp(-7*Math.max(0,dt))
+  );
+
+  const width=innerWidth;
+  const height=innerHeight;
+
+  if(speedLevel<.02){
+
+    // Idle: clear once, then stop touching the overlay
+    // so nothing is redrawn while racing is not happening.
+
+    if(speedCanvas.style.opacity!=="0"){
+
+      speedCtx.clearRect(0,0,width,height);
+
+      speedCanvas.style.opacity="0";
+
+    }
+
+    return;
+
+  }
+
+  speedCtx.clearRect(0,0,width,height);
+
+  if(speedCanvas.style.opacity!=="1"){
+
+    speedCanvas.style.opacity="1";
+
+  }
+
+  const cx=width/2;
+  const cy=height/2;
+  const radius=Math.hypot(width,height)/2;
+
+  const visible=Math.ceil(
+    speedStreaks.length*
+    Math.min(1,speedLevel*1.3)
+  );
+
+  speedCtx.lineCap="round";
+
+  for(let i=0;i<visible;i++){
+
+    const streak=speedStreaks[i];
+
+    streak.radius+=
+      dt*(.36+speedLevel*.92)*streak.drift;
+
+    if(streak.radius>1.25){
+
+      streak.radius=.36+Math.random()*.18;
+      streak.angle=Math.random()*TAU;
+      streak.length=.07+Math.random()*.22;
+
+    }
+
+    const inner=streak.radius*radius;
+
+    const outer=
+      (streak.radius+
+        streak.length*(.55+speedLevel))*radius;
+
+    const edge=clamp(
+      (streak.radius-.34)/.22,0,1
+    );
+
+    const alpha=
+      speedLevel*streak.alpha*edge*.72;
+
+    if(alpha<.015)continue;
+
+    const dx=Math.cos(streak.angle);
+    const dy=Math.sin(streak.angle);
+
+    speedCtx.strokeStyle=
+      "rgba(219,244,255,"+alpha.toFixed(3)+")";
+
+    speedCtx.lineWidth=
+      streak.width*(.75+speedLevel*1.6);
+
+    speedCtx.beginPath();
+
+    speedCtx.moveTo(
+      cx+dx*inner,cy+dy*inner
+    );
+
+    speedCtx.lineTo(
+      cx+dx*outer,cy+dy*outer
+    );
+
+    speedCtx.stroke();
+
+  }
+
+}
+
 
 // ==========================================================
 // RESTORE SELECTED CAR
