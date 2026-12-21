@@ -62,19 +62,44 @@ Client → server
 | `rematch` | — | Host returns everyone to the lobby |
 | `leave` | — | Leaves the room |
 | `ping` | `{ at }` | Round-trip probe |
+| `mic` | `{ on: 0 \| 1 }` | Announces voice chat state; rebroadcast in `room` |
+| `voice` | `{ to, kind, data }` | WebRTC signaling relay (see below) |
 
 Server → client
 
 | Message | Payload |
 | --- | --- |
-| `welcome` | `{ id, limits }` |
-| `room` | `{ code, hostId, level, status, you, players[] }` |
+| `welcome` | `{ id, limits, voice: true }` |
+| `room` | `{ code, hostId, level, status, you, players[{ id, slot, name, mic }] }` |
 | `start` | `{ level, startAt }` |
 | `states` | `{ players: [{ id, d, lane, sp, dr, bo, lap, f }] }` — 20 Hz |
 | `peerFinish` | `{ id, time }` |
 | `results` | `{ standings: [{ place, id, name, slot, time }] }` |
 | `peerLeft` | `{ id, name }` |
 | `error` | `{ message }` |
+| `voice` | `{ from, kind, data }` — relayed untouched to one peer |
+
+## Voice chat
+
+The server never touches audio. Voice is a **WebRTC mesh**: every player who turns
+the mic on opens a direct peer connection to each other player in the room, and this
+server only relays the handshake.
+
+| `kind` | `data` | Meaning |
+| --- | --- | --- |
+| `offer` | `{ type: "offer", sdp }` | Caller's session description |
+| `answer` | `{ type: "answer", sdp }` | Answer from the other side |
+| `ice` | `{ candidate, sdpMid, sdpMLineIndex }` | Trickle ICE candidate |
+| `bye` | `null` | Peer is closing the call |
+
+Rules the relay enforces:
+
+- `to` must be another player **in the same room**; anything else is dropped.
+- Only the four kinds above are accepted, payloads must be objects under 24 KB.
+- 300 signaling messages per 10 s per player — a normal call uses a handful.
+
+Audio itself travels peer-to-peer; only `stun:` servers are used, so a symmetric NAT
+on both ends can block the media path. On a home/mobile network it just works.
 
 ## Notes / limits
 
@@ -82,3 +107,4 @@ Server → client
 - Rooms are in-memory and single-instance: no horizontal scaling, restarting the service clears rooms.
 - Crashed/silent sockets are culled with a 25 s ping; abandoned rooms expire after 2 hours.
 - Everything is relayed as-is — there is no anti-cheat. It's a friendly race, not a ranked ladder.
+- Voice needs `https` (or `localhost`) on the game page: browsers only allow microphone access in a secure context.

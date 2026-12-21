@@ -24,6 +24,13 @@ const STATE_BROADCAST_MS = 50; // ~20 snapshots per second
 const STATE_MIN_INTERVAL_MS = 30; // ignore state spam faster than this
 const RESULTS_GRACE_MS = 45000; // auto-finish a race this long after 1st finisher
 
+// Voice chat is peer-to-peer (WebRTC); this server only relays the
+// SDP/ICE handshake, so these limits keep that relay tiny and fair.
+const VOICE_KINDS = new Set(["offer", "answer", "ice", "bye"]);
+const VOICE_BUDGET_MS = 10000;
+const VOICE_BUDGET_MSGS = 300;
+const VOICE_MAX_PAYLOAD = 24000; // characters, generous for one SDP blob
+
 // A, B, C... without characters that get misread in a room code.
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -90,6 +97,7 @@ function roomPayload(room, client) {
         id: player.id,
         slot: player.slot,
         name: player.name,
+        mic: player.voiceMic ? 1 : 0,
       })),
   };
 }
@@ -383,6 +391,74 @@ function handleRematch(client) {
   broadcastRoom(room);
 }
 
+// ------------------------------------------------------------
+// Voice chat signaling (relayed, never inspected)
+// ------------------------------------------------------------
+
+function voiceBudgetOk(client) {
+  const now = Date.now();
+
+  if (now - client.voiceWindowAt > VOICE_BUDGET_MS) {
+    client.voiceWindowAt = now;
+    client.voiceBudget = 0;
+    client.voiceWarned = false;
+  }
+
+  client.voiceBudget += 1;
+  return client.voiceBudget <= VOICE_BUDGET_MSGS;
+}
+
+function handleMic(client, message) {
+  const room = client.room;
+
+  if (!room) return;
+
+  const on = message.on ? 1 : 0;
+
+  if (client.voiceMic === on) return;
+
+  client.voiceMic = on;
+
+  // Everyone sees who can be heard right now in the lobby list.
+  broadcastRoom(room);
+}
+
+function handleVoice(client, message) {
+  const room = client.room;
+
+  if (!room) return;
+
+  const kind = String(message.kind ?? "");
+
+  if (!VOICE_KINDS.has(kind)) return;
+
+  const to = String(message.to ?? "");
+  const target = room.players.get(to);
+
+  if (!target || target === client) return;
+
+  if (!voiceBudgetOk(client)) {
+    // Warn once per window instead of answering every dropped packet.
+    if (!client.voiceWarned) {
+      client.voiceWarned = true;
+      fail(client, "Voice signaling is too chatty — slow down.");
+    }
+    return;
+  }
+
+  let data = null;
+
+  if (kind !== "bye") {
+    data = message.data;
+
+    if (!data || typeof data !== "object") return;
+
+    if (JSON.stringify(data).length > VOICE_MAX_PAYLOAD) return;
+  }
+
+  send(target, { t: "voice", from: client.id, kind, data });
+}
+
 function handleMessage(client, raw) {
   let message;
 
@@ -411,6 +487,10 @@ function handleMessage(client, raw) {
       return handleRematch(client);
     case "leave":
       return detach(client);
+    case "voice":
+      return handleVoice(client, message);
+    case "mic":
+      return handleMic(client, message);
     case "ping": {
       const at = Number(message.at);
       return send(client, {
@@ -461,6 +541,7 @@ const server = http.createServer((request, response) => {
       websocket: "connect with ws:// or wss:// on this same host",
       minPlayers: MIN_PLAYERS,
       maxPlayers: MAX_PLAYERS,
+      voice: "webrtc audio between room players, signaling relayed here",
       health: "/health",
     })
   );
@@ -481,6 +562,10 @@ wss.on("connection", (ws) => {
     lastStateAt: 0,
     wire: null,
     alive: true,
+    voiceMic: 0,
+    voiceBudget: 0,
+    voiceWindowAt: 0,
+    voiceWarned: false,
   };
 
   ws.isAlive = true;
@@ -493,6 +578,7 @@ wss.on("connection", (ws) => {
     t: "welcome",
     id: client.id,
     limits: { min: MIN_PLAYERS, max: MAX_PLAYERS },
+    voice: true,
   });
 
   ws.on("message", (raw) => {
