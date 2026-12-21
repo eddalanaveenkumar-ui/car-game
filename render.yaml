@@ -1,0 +1,16 @@
+# Render blueprint for the Aether Racers friend-room socket server.
+# Apply with: Render dashboard -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: aether-racers-socket
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

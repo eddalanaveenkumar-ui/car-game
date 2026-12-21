@@ -1159,6 +1159,271 @@ body.touch-mode #touch button:active{
   }
 }
 
+/* ==========================================
+   FRIEND ROOMS
+========================================== */
+
+#friendsButton{
+  width:100%;
+  margin-top:18px;
+  background:linear-gradient(135deg,#1fa07d,#116a58);
+  color:#e9fff8;
+  box-shadow:0 8px 22px #0f8f6c40;
+}
+
+#friends{
+  position:fixed;
+  inset:0;
+  z-index:22;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:radial-gradient(
+    ellipse at center,
+    #10132b22,
+    #100b32a8
+  );
+}
+
+#friends .panel{
+  width:min(470px,96vw);
+  max-height:94dvh;
+  overflow:auto;
+  touch-action:pan-y;
+}
+
+#friendsTitle{
+  font-size:clamp(30px,5vw,46px);
+  margin-bottom:14px;
+}
+
+.friendInput{
+  display:block;
+  width:100%;
+  background:#ffffff10;
+  border:1px solid #ffffff30;
+  color:#fff;
+  border-radius:12px;
+  padding:13px;
+  font:inherit;
+  font-weight:bold;
+  outline:none;
+  margin-bottom:14px;
+}
+
+.friendInput::placeholder{
+  color:#ffffff5c;
+  font-weight:normal;
+}
+
+.friendInput:focus{
+  border-color:#ffda45;
+  box-shadow:0 0 0 3px #ffda4526;
+}
+
+.friendHint{
+  font-size:11px;
+  color:#9fb0da;
+  line-height:1.6;
+  text-align:left;
+  margin:0 0 16px;
+}
+
+.friendHint b{
+  color:#ffdc54;
+}
+
+.friendError{
+  color:#ff9b8c;
+  font-size:12px;
+  font-weight:bold;
+  line-height:1.5;
+  min-height:16px;
+  margin:12px 0;
+}
+
+.friendJoinRow{
+  display:flex;
+  gap:9px;
+  align-items:stretch;
+  margin-bottom:6px;
+}
+
+#roomCode{
+  flex:1;
+  margin-bottom:0;
+  text-align:center;
+  text-transform:uppercase;
+  letter-spacing:6px;
+  font-size:20px;
+}
+
+.friendJoinButton{
+  width:auto;
+  margin-top:0;
+  padding:0 22px;
+  min-height:48px;
+}
+
+#friendsLobby{
+  display:none;
+}
+
+#lobbyCode{
+  font-size:clamp(26px,7vw,36px);
+  font-weight:1000;
+  font-style:italic;
+  letter-spacing:8px;
+  color:#ffdc54;
+  text-shadow:0 4px 0 #a35a1c;
+  margin:6px 0 4px;
+}
+
+#lobbyCircuit{
+  color:#8ff2ff;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:1px;
+  margin-bottom:14px;
+}
+
+.friendPlayers{
+  text-align:left;
+  margin:8px 0 14px;
+}
+
+.friendPlayer{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:11px 13px;
+  border-radius:11px;
+  background:#ffffff0d;
+  margin:6px 0;
+  font-size:14px;
+  font-weight:bold;
+}
+
+.friendPlayer .tag{
+  margin-left:auto;
+  font-size:10px;
+  letter-spacing:1px;
+  color:#ffdc54;
+}
+
+.friendPlayer.me{
+  background:#ffdd451a;
+  border:1px solid #ffdd4540;
+}
+
+#copyInvite{
+  width:100%;
+  margin:0 0 12px;
+  font-size:12px;
+  min-height:44px;
+}
+
+#lobbyStart:disabled{
+  filter:grayscale(.6) brightness(.72);
+  cursor:not-allowed;
+  box-shadow:none;
+}
+
+#friendsWait{
+  position:absolute;
+  left:50%;
+  bottom:25%;
+  transform:translateX(-50%);
+  display:none;
+  pointer-events:none;
+  text-align:center;
+  white-space:nowrap;
+}
+
+#friendsWaitText{
+  font-size:15px;
+  font-weight:900;
+  color:#fff2b8;
+  background:#12173bd9;
+  border:1px solid #ffffff30;
+  border-radius:14px;
+  padding:10px 16px;
+}
+
+#endRace{
+  display:none;
+  margin-top:10px;
+  pointer-events:auto;
+  min-height:40px;
+  padding:8px 16px;
+  font-size:12px;
+  background:linear-gradient(130deg,#ffb62e,#ff6a2c);
+  color:#2f1f1c;
+}
+
+#friendsResults{
+  display:none;
+  text-align:left;
+  margin:10px 0 14px;
+}
+
+.friendResult{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:#ffffff0d;
+  margin:5px 0;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.friendResult.me{
+  background:#ffdd451a;
+  border:1px solid #ffdd4540;
+}
+
+.friendResult .place{
+  width:20px;
+  color:#ffdc54;
+  font-style:italic;
+}
+
+.friendResult .time{
+  margin-left:auto;
+  color:#a7d9ff;
+  font-variant-numeric:tabular-nums;
+}
+
+#rematch,
+#leaveRoom{
+  display:none;
+}
+
+body.touch-mode #friendsWait{
+  bottom:38%;
+}
+
+body.touch-mode #friendsWaitText{
+  font-size:13px;
+  padding:8px 13px;
+}
+
+body.touch-mode .friendInput{
+  min-height:50px;
+  font-size:15px;
+}
+
+body.touch-mode #roomCode{
+  font-size:22px;
+}
+
+body.touch-mode .friendPlayer{
+  padding:13px;
+}
+
 </style>
 </head>
 
@@ -1249,6 +1514,10 @@ body.touch-mode #touch button:active{
       OFFLINE SINGLE-PLAYER · AUTO SAVE
     </div>
 
+    <button id="friendsButton">
+      🤝 FRIEND RACE · 2-8 PLAYERS
+    </button>
+
     <button id="resetProgress">
       RESET CHAMPIONSHIP
     </button>
@@ -1294,6 +1563,11 @@ body.touch-mode #touch button:active{
   </div>
 
   <div id="countdown"></div>
+
+  <div id="friendsWait">
+    <div id="friendsWaitText"></div>
+    <button id="endRace">END RACE</button>
+  </div>
 
   <div id="zone"></div>
   <div id="message"></div>
@@ -1353,6 +1627,75 @@ body.touch-mode #touch button:active{
 
 </div>
 
+<div id="friends">
+
+  <div class="panel">
+
+    <div class="eyebrow">
+      PRIVATE ROOMS · 2-8 RACERS
+    </div>
+
+    <h1 id="friendsTitle">
+      FRIEND<br>
+      <span>RACE</span>
+    </h1>
+
+    <div id="friendsSetup">
+
+      <div class="small">YOUR NAME</div>
+
+      <input id="friendName" class="friendInput" maxlength="12"
+        placeholder="Racer" autocomplete="off" spellcheck="false">
+
+      <div class="small">SOCKET SERVER</div>
+
+      <input id="friendServer" class="friendInput"
+        placeholder="https://your-server.onrender.com"
+        autocomplete="off" spellcheck="false">
+
+      <div class="friendHint">
+        Deploy the <b>server/</b> folder on Render, then paste its URL here.
+        It is remembered on this device.
+      </div>
+
+      <button id="createRoom" class="primary">🏠 CREATE ROOM</button>
+
+      <div class="small">OR JOIN A FRIEND</div>
+
+      <div class="friendJoinRow">
+        <input id="roomCode" class="friendInput" maxlength="4"
+          placeholder="CODE" autocomplete="off" spellcheck="false">
+        <button id="joinRoom" class="secondary friendJoinButton">JOIN</button>
+      </div>
+
+      <div id="friendsError" class="friendError"></div>
+
+      <button id="friendsBack" class="secondary">BACK TO MENU</button>
+
+    </div>
+
+    <div id="friendsLobby">
+
+      <div id="lobbyCode">ROOM ----</div>
+
+      <div id="lobbyCircuit"></div>
+
+      <button id="copyInvite" class="secondary">🔗 COPY INVITE LINK</button>
+
+      <div id="lobbyPlayers" class="friendPlayers"></div>
+
+      <div id="lobbyHint" class="friendHint"></div>
+
+      <button id="lobbyStart" class="primary">START RACE</button>
+
+      <button id="lobbyLeave" class="secondary">LEAVE ROOM</button>
+
+    </div>
+
+  </div>
+
+</div>
+
 <div id="pauseMenu">
   <div class="panel">
     <h1>PAUSED</h1>
@@ -1379,6 +1722,12 @@ body.touch-mode #touch button:active{
     <div id="unlockMessage"></div>
 
     <div id="resultList"></div>
+
+    <div id="friendsResults"></div>
+
+    <button id="rematch" class="primary">↻ REMATCH</button>
+
+    <button id="leaveRoom" class="secondary">LEAVE ROOM</button>
 
     <button id="nextLevel" class="primary">
       NEXT LEVEL ➜
@@ -2148,12 +2497,21 @@ const requestedLevel=Number(
     .get("level")
 );
 
+// A friend room reloads the page into the host circuit, so the
+// campaign unlock cap must not apply there.
+const friendsRoomCode=
+  new URLSearchParams(location.search)
+    .get("room")||"";
+
+const levelCeiling=
+  friendsRoomCode?TOTAL_LEVELS:campaign.unlocked;
+
 let currentLevel=clamp(
   Number.isInteger(requestedLevel)&&requestedLevel>0
     ?requestedLevel
     :campaign.unlocked,
   1,
-  campaign.unlocked
+  levelCeiling
 );
 
 const LEVEL=getLevelConfig(currentLevel);
@@ -4521,9 +4879,12 @@ const controls={
 
 function resetGrid(){
   racers.forEach((r,i)=>{
-    r.distance=-4-Math.floor(i/2)*6.3;
+    const slot=
+      typeof r.slot==="number"?r.slot:i;
 
-    r.lane=i%2===0?-3.04:3.04;
+    r.distance=-4-Math.floor(slot/2)*6.3;
+
+    r.lane=slot%2===0?-3.04:3.04;
 
     r.targetLane=r.lane;
 
@@ -5342,8 +5703,10 @@ function updateHUD(dt){
   hudTimer-=dt;
 
   $("levelHud").textContent=
-    "LV "+currentLevel+" / "+TOTAL_LEVELS+" "+
-    WORLD.icon;
+    customMode&&net.room
+      ?"FRIENDS · ROOM "+net.room.code
+      :"LV "+currentLevel+" / "+TOTAL_LEVELS+" "+
+        WORLD.icon;
 
   $("speed").textContent=
     Math.round(player.speed*3.6);
@@ -5422,7 +5785,7 @@ function updateHUD(dt){
   const place=ordered.indexOf(player)+1;
 
   $("position").textContent=
-    place+" / 8";
+    place+" / "+racers.length;
 
   const lap=clamp(
     Math.floor(player.distance/LENGTH)+1,
@@ -5445,6 +5808,8 @@ function updateHUD(dt){
     `).join("");
 
   drawMap();
+
+  updateFriendsWait();
 }
 
 // ==========================================================
@@ -5727,6 +6092,8 @@ function startGame(){
 
   $("menu").style.display="none";
 
+  $("friends").style.display="none";
+
   $("results").style.display="none";
 
   $("pauseMenu").style.display="none";
@@ -5736,6 +6103,9 @@ function startGame(){
   $("zone").textContent="";
 
   showTouch();
+
+  $("restart").style.display=
+    customMode?"none":"block";
 
   tone(440);
 }
@@ -5802,6 +6172,8 @@ function mainMenu(){
 // ==========================================================
 
 function finishGame(){
+
+  resetResultsPanel();
 
   state="results";
 
@@ -6163,6 +6535,8 @@ window.addEventListener("keydown",event=>{
   }
 
   if(event.code==="KeyR"&&!event.repeat){
+    if(customMode)return;
+
     if(
       state==="racing"||
       state==="paused"
@@ -6275,17 +6649,30 @@ function simulate(dt){
   raceTime+=dt;
 
   for(const r of racers){
+    if(customMode&&r.netRemote){
+      driveRemoteRacer(r,dt);
+      continue;
+    }
+
     drive(r,dt);
   }
 
   collisions();
   collectCoins();
 
+  netSendState();
+
   if(player.finished){
     finishDelay-=dt;
 
     if(finishDelay<=0){
-      finishGame();
+
+      if(customMode){
+        customFinishLocal();
+      }else{
+        finishGame();
+      }
+
     }
   }
 }
@@ -7222,6 +7609,1295 @@ function updateSpeedLines(dt){
   }
 
 }
+
+
+// ==========================================================
+// FRIEND ROOMS · SOCKET MULTIPLAYER
+// ==========================================================
+
+// Leave this empty to make players paste their server URL,
+// or set it to your Render address, e.g.
+// "https://aether-racers-server.onrender.com".
+const DEFAULT_SOCKET_SERVER="";
+
+const NET_NAME_KEY="aetherRacers_friendName";
+const NET_SERVER_KEY="aetherRacers_friendServer";
+
+const net={
+  socket:null,
+  url:"",
+  connected:false,
+  me:{id:"",name:"",slot:0},
+  room:null,
+  hostId:"",
+  status:"lobby",
+  level:1,
+  switching:false,
+  rtt:120,
+  pingAt:0
+};
+
+let customMode=false;
+let customSession=false;
+let customSentFinish=false;
+let customStateAt=0;
+
+const remotePalette=[
+  0xff7b24,0x2684ff,0x37d653,0x9a44ff,
+  0xffcd29,0xff6db6,0x31ebeb
+];
+
+// The eight cars built at load are reused as friend slots.
+const racerPool=[...racers];
+
+// ----------------------------------------------------------
+// Small helpers
+// ----------------------------------------------------------
+
+function escapeHTML(value){
+  return String(value)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;");
+}
+
+function savedName(){
+  try{return localStorage.getItem(NET_NAME_KEY)||"";}
+  catch(error){return "";}
+}
+
+function saveName(value){
+  try{localStorage.setItem(NET_NAME_KEY,value);}
+  catch(error){}
+}
+
+function savedServer(){
+  try{
+    return localStorage.getItem(NET_SERVER_KEY)||
+      DEFAULT_SOCKET_SERVER;
+  }catch(error){return DEFAULT_SOCKET_SERVER;}
+}
+
+function saveServer(value){
+  try{localStorage.setItem(NET_SERVER_KEY,value);}
+  catch(error){}
+}
+
+function socketURL(raw){
+
+  let value=String(raw||"").trim();
+
+  if(!value)return "";
+
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)){
+    value="https://"+value;
+  }
+
+  let url;
+
+  try{url=new URL(value);}
+  catch(error){return "";}
+
+  // The game is served over https, so the socket must be secure too,
+  // except for a local development server.
+  const local=
+    /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\])$/
+      .test(url.hostname);
+
+  const secure=location.protocol==="https:"&&!local;
+  const scheme=secure?"wss:":"ws:";
+
+  return scheme+"//"+url.host+
+    url.pathname.replace(/\/+$/,"");
+}
+
+function renameNameTag(car,name){
+
+  const fresh=label(name);
+
+  if(car.nameTag.material.map){
+
+    car.nameTag.material.map.dispose();
+
+  }
+
+  car.nameTag.material.map=fresh.material.map;
+  car.nameTag.material.needsUpdate=true;
+
+  fresh.material.dispose();
+
+}
+
+function setRacerIdentity(racer,name,color){
+
+  racer.name=name;
+  racer.color=color;
+  racer.car.paint.color.set(color);
+
+  renameNameTag(racer.car,name);
+
+  racer.car.nameTag.visible=racer.id!==0;
+
+}
+
+// ----------------------------------------------------------
+// Connection
+// ----------------------------------------------------------
+
+function netConnect(){
+
+  return new Promise((resolve,reject)=>{
+
+    const raw=($("friendServer").value||"").trim()||
+      savedServer();
+
+    const url=socketURL(raw);
+
+    if(!url){
+
+      reject(new Error(
+        "Add your socket server URL first, e.g. https://your-app.onrender.com"
+      ));
+
+      return;
+    }
+
+    saveServer(raw);
+
+    netClose();
+
+    let socket;
+
+    try{
+
+      socket=new WebSocket(url);
+
+    }catch(error){
+
+      reject(new Error("That server URL is not valid."));
+
+      return;
+    }
+
+    net.socket=socket;
+    net.url=url;
+
+    const timer=setTimeout(()=>{
+
+      try{socket.close();}catch(error){}
+
+      reject(new Error(
+        "Could not reach the server. Render free apps sleep — open the URL once, then retry."
+      ));
+
+    },26000);
+
+    socket.onopen=()=>{
+
+      clearTimeout(timer);
+
+      net.connected=true;
+
+      resolve();
+
+    };
+
+    socket.onmessage=event=>{
+
+      let message;
+
+      try{message=JSON.parse(event.data);}
+      catch(error){return;}
+
+      netHandle(message);
+
+    };
+
+    socket.onerror=()=>{
+
+      clearTimeout(timer);
+
+      if(!net.connected){
+
+        reject(new Error(
+          "Server connection failed. Check the URL is a WebSocket host."
+        ));
+
+      }
+
+    };
+
+    socket.onclose=()=>{
+
+      clearTimeout(timer);
+
+      const wasConnected=net.connected;
+
+      net.connected=false;
+
+      if(!wasConnected)return;
+
+      netHandleClose();
+
+    };
+
+  });
+
+}
+
+function netClose(){
+
+  if(net.socket){
+
+    net.socket.onclose=null;
+    net.socket.onmessage=null;
+    net.socket.onerror=null;
+
+    try{net.socket.close();}catch(error){}
+
+  }
+
+  net.socket=null;
+  net.connected=false;
+
+}
+
+function netSend(payload){
+
+  if(
+    net.socket&&
+    net.socket.readyState===1
+  ){
+
+    try{
+
+      net.socket.send(JSON.stringify(payload));
+
+      return true;
+
+    }catch(error){
+
+      return false;
+
+    }
+
+  }
+
+  return false;
+
+}
+
+function netHandleClose(){
+
+  if(customMode){
+
+    leaveRoom(false);
+    exitCustomMode();
+    openFriends();
+
+    showFriendError("Lost connection to the socket server.");
+
+    return;
+
+  }
+
+  if(net.room){
+
+    net.room=null;
+    net.status="lobby";
+
+    if($("friends").style.display==="flex"){
+
+      $("friendsSetup").style.display="block";
+      $("friendsLobby").style.display="none";
+
+      showFriendError("Lost connection to the socket server.");
+
+    }
+
+  }
+
+}
+
+// ----------------------------------------------------------
+// Server messages
+// ----------------------------------------------------------
+
+function netHandle(message){
+
+  switch(message.t){
+
+    case "welcome":
+
+      net.me.id=message.id;
+
+      break;
+
+    case "room":
+
+      net.room=message;
+      net.hostId=message.hostId;
+      net.status=message.status;
+      net.level=message.level;
+      net.me=message.you;
+
+      if(message.level!==currentLevel){
+
+        switchCircuit(message.level,message.code);
+
+        return;
+
+      }
+
+      clearRoomParam();
+
+      if(message.status==="lobby"){
+
+        if(customSession)returnToLobby();
+
+        else renderLobby();
+
+      }
+
+      break;
+
+    case "start":
+
+      startCustomRace();
+
+      break;
+
+    case "states":
+
+      netApplyStates(message.players);
+
+      break;
+
+    case "pong":{
+
+      const sample=Math.max(
+        0,
+        performance.now()-(Number(message.at)||0)
+      );
+
+      net.rtt=clamp(
+        mix(net.rtt,sample,.35),
+        0,600
+      );
+
+      break;
+    }
+
+    case "peerFinish":{
+
+      const racer=racers.find(r=>r.netId===message.id);
+
+      if(racer){
+
+        racer.finished=true;
+        racer.finishTime=Number(message.time)||0;
+
+      }
+
+      break;
+    }
+
+    case "results":
+
+      showCustomResults(message.standings);
+
+      break;
+
+    case "error":
+
+      showFriendError(message.message||"Server error.");
+
+      break;
+
+    default:
+
+      break;
+
+  }
+
+}
+
+function clearRoomParam(){
+
+  try{
+
+    const url=new URL(location.href);
+
+    if(url.searchParams.has("room")){
+
+      url.searchParams.delete("room");
+
+      history.replaceState(null,"",url.href);
+
+    }
+
+  }catch(error){}
+
+}
+
+function switchCircuit(level,code){
+
+  if(net.switching)return;
+
+  net.switching=true;
+
+  const url=new URL(location.href);
+
+  url.searchParams.set("level",String(level));
+  url.searchParams.set("room",code);
+
+  location.replace(url.href);
+
+}
+
+// ----------------------------------------------------------
+// Lobby UI
+// ----------------------------------------------------------
+
+function showFriendError(message){
+
+  const box=$("friendsError");
+
+  if(box)box.textContent=message||"";
+
+}
+
+function friendName(){
+
+  const value=
+    ($("friendName").value||"").trim().slice(0,12)||
+    "Racer";
+
+  $("friendName").value=value;
+
+  saveName(value);
+
+  return value;
+}
+
+function openFriends(){
+
+  $("menu").style.display="none";
+  $("friends").style.display="flex";
+
+  if(!$("friendName").value){
+    $("friendName").value=savedName();
+  }
+
+  if(!$("friendServer").value){
+    $("friendServer").value=savedServer();
+  }
+
+  showFriendError("");
+
+  if(net.room&&net.status==="lobby"){
+
+    renderLobby();
+
+  }else{
+
+    $("friendsSetup").style.display="block";
+    $("friendsLobby").style.display="none";
+
+  }
+
+}
+
+function closeFriends(){
+
+  $("friends").style.display="none";
+  $("menu").style.display="flex";
+
+}
+
+function renderLobby(){
+
+  const room=net.room;
+
+  if(!room)return;
+
+  $("friendsSetup").style.display="none";
+  $("friendsLobby").style.display="block";
+
+  $("lobbyCode").textContent="ROOM "+room.code;
+
+  const config=getLevelConfig(room.level);
+
+  $("lobbyCircuit").textContent=
+    config.world.icon+" "+config.world.name+
+    " · "+config.name+" · "+config.laps+" LAPS";
+
+  $("lobbyPlayers").innerHTML=room.players.map(player=>`
+
+    <div class="friendPlayer ${player.id===net.me.id?"me":""}">
+      <span>${escapeHTML(player.name)}</span>
+      <span class="tag">
+        ${player.id===room.hostId?"HOST":""}${
+          player.id===net.me.id?
+            (player.id===room.hostId?" · YOU":"YOU"):""
+        }
+      </span>
+    </div>
+
+  `).join("");
+
+  const host=net.me.id===room.hostId;
+  const count=room.players.length;
+
+  $("lobbyStart").style.display=host?"block":"none";
+  $("lobbyStart").disabled=!(host&&count>=2);
+  $("lobbyStart").textContent=
+    count<2?"NEED 1 MORE RACER":"▶ START RACE ("+count+")";
+
+  $("lobbyHint").textContent=host
+    ?(count<2
+      ?"Share the room code — a race needs at least 2 friends."
+      :"Everyone is on this circuit. Start when you are ready.")
+    :"Waiting for the host to start the race…";
+
+}
+
+// ----------------------------------------------------------
+// Custom race set-up
+// ----------------------------------------------------------
+
+function prepareCustomRace(){
+
+  const room=net.room;
+
+  if(!room)return;
+
+  const peers=room.players
+    .filter(player=>player.id!==net.me.id)
+    .sort((a,b)=>a.slot-b.slot)
+    .slice(0,7);
+
+  racerPool.forEach(racer=>{
+    racer.car.root.visible=false;
+    racer.car.nameTag.visible=false;
+  });
+
+  player.id=0;
+  player.slot=net.me.slot;
+  player.netRemote=false;
+  player.netId=net.me.id;
+  player.netState=null;
+  player.netDistance=undefined;
+  player.name=net.me.name||"YOU";
+  player.car.root.visible=true;
+
+  const list=[player];
+
+  peers.forEach((peer,index)=>{
+
+    const racer=racerPool[1+index];
+
+    if(!racer)return;
+
+    racer.id=index+1;
+    racer.slot=peer.slot;
+    racer.netRemote=true;
+    racer.netId=peer.id;
+    racer.netState=null;
+    racer.netDistance=undefined;
+
+    racer.car.root.visible=true;
+
+    setRacerIdentity(
+      racer,
+      peer.name,
+      remotePalette[index%remotePalette.length]
+    );
+
+    list.push(racer);
+
+  });
+
+  racers.splice(0,racers.length,...list);
+
+}
+
+function restoreDefaultRacers(){
+
+  racerPool.forEach((racer,index)=>{
+
+    racer.id=index;
+    racer.slot=undefined;
+    racer.netRemote=false;
+    racer.netId=undefined;
+    racer.netState=null;
+    racer.netDistance=undefined;
+    racer.finished=false;
+    racer.finishTime=0;
+    racer.car.root.visible=true;
+
+    setRacerIdentity(
+      racer,
+      profiles[index].name,
+      profiles[index].color
+    );
+
+  });
+
+  racers.splice(0,racers.length,...racerPool);
+
+  customMode=false;
+  customSentFinish=false;
+
+}
+
+function startCustomRace(){
+
+  if(!net.room||!net.room.players)return;
+
+  prepareCustomRace();
+
+  customMode=true;
+  customSession=true;
+  customSentFinish=false;
+  customStateAt=0;
+
+  $("friends").style.display="none";
+  $("results").style.display="none";
+
+  clearControls();
+
+  startGame();
+
+  hideFriendsWait();
+
+}
+
+function returnToLobby(){
+
+  customSession=false;
+
+  restoreDefaultRacers();
+
+  resetResultsPanel();
+
+  hideFriendsWait();
+
+  resetGrid();
+
+  state="menu";
+
+  $("hud").style.display="none";
+  $("touch").style.display="none";
+  $("pauseMenu").style.display="none";
+  $("results").style.display="none";
+
+  clearControls();
+
+  openFriends();
+
+  renderLobby();
+
+}
+
+function exitCustomMode(){
+
+  customSession=false;
+
+  restoreDefaultRacers();
+
+  resetResultsPanel();
+
+  hideFriendsWait();
+
+  resetGrid();
+
+  clearControls();
+
+  state="menu";
+
+  $("hud").style.display="none";
+  $("touch").style.display="none";
+  $("pauseMenu").style.display="none";
+  $("results").style.display="none";
+
+  mainMenu();
+
+}
+
+function leaveRoom(closeSocket){
+
+  netSend({t:"leave"});
+
+  net.room=null;
+  net.status="lobby";
+
+  $("friendsSetup").style.display="block";
+  $("friendsLobby").style.display="none";
+
+  if(closeSocket)netClose();
+
+}
+
+// ----------------------------------------------------------
+// Race networking
+// ----------------------------------------------------------
+
+function netApplyStates(players){
+
+  if(!customMode)return;
+
+  const now=performance.now();
+
+  for(const entry of players){
+
+    if(entry.id===net.me.id)continue;
+
+    const racer=racers.find(r=>r.netId===entry.id);
+
+    if(!racer)continue;
+
+    racer.netState={
+      d:entry.d,
+      lane:entry.lane,
+      sp:entry.sp,
+      dr:entry.dr,
+      bo:entry.bo,
+      lap:entry.lap,
+      f:entry.f,
+      at:now
+    };
+
+    if(entry.f&&!racer.finished){
+
+      racer.finished=true;
+
+      if(!racer.finishTime)racer.finishTime=raceTime;
+
+    }
+
+  }
+
+}
+
+function driveRemoteRacer(racer,dt){
+
+  const snap=racer.netState;
+
+  if(!snap)return;
+
+  const age=Math.min(
+    .45,
+    (performance.now()-snap.at)/1000
+  );
+
+  // Half of the round trip is one-way latency: aim the remote car
+  // slightly ahead so a neck-and-neck fight is not skewed by the wire.
+  const lead=Math.min(.25,net.rtt/2000);
+
+  const predicted=
+    snap.d+Math.max(0,snap.sp||0)*(age+lead);
+
+  if(
+    racer.netDistance===undefined||
+    Math.abs(predicted-racer.netDistance)>40
+  ){
+
+    racer.netDistance=predicted;
+
+  }else{
+
+    racer.netDistance=mix(
+      racer.netDistance,
+      predicted,
+      1-Math.exp(-16*dt)
+    );
+
+  }
+
+  racer.distance=clamp(racer.netDistance,-40,FINISH);
+
+  racer.speed=snap.sp||0;
+  racer.drifting=!!snap.dr;
+  racer.boosting=!!snap.bo;
+  racer.magicTime=0;
+
+  const lane=clamp(snap.lane||0,-8.95,8.95);
+
+  const delta=lane-racer.lane;
+
+  racer.lane=mix(
+    racer.lane,lane,1-Math.exp(-12*dt)
+  );
+
+  racer.lateral=mix(
+    racer.lateral,
+    clamp(delta*7,-1.4,1.4),
+    .2
+  );
+
+  if(snap.f){
+
+    racer.finished=true;
+
+    if(!racer.finishTime)racer.finishTime=raceTime;
+
+  }
+
+}
+
+function netSendState(){
+
+  if(!customMode||!net.connected)return;
+
+  if(state!=="racing"&&state!=="countdown")return;
+
+  const now=performance.now();
+
+  if(now-customStateAt<45)return;
+
+  customStateAt=now;
+
+  if(now-net.pingAt>2000){
+
+    net.pingAt=now;
+
+    netSend({t:"ping",at:now});
+
+  }
+
+  netSend({
+    t:"state",
+    d:Number(player.distance.toFixed(2)),
+    lane:Number(player.lane.toFixed(2)),
+    sp:Number(player.speed.toFixed(2)),
+    dr:player.drifting?1:0,
+    bo:player.boosting?1:0,
+    lap:Math.min(99,Math.floor(player.distance/LENGTH)+1)
+  });
+
+}
+
+function customFinishLocal(){
+
+  if(customSentFinish)return;
+
+  customSentFinish=true;
+
+  netSend({
+    t:"finish",
+    time:Number(player.finishTime.toFixed(2))
+  });
+
+  showFriendsWait();
+
+}
+
+// ----------------------------------------------------------
+// Waiting for friends + results
+// ----------------------------------------------------------
+
+function showFriendsWait(){
+
+  if(!customMode)return;
+
+  $("friendsWait").style.display="block";
+
+  updateFriendsWait();
+
+}
+
+function hideFriendsWait(){
+
+  const box=$("friendsWait");
+
+  if(box)box.style.display="none";
+
+}
+
+function updateFriendsWait(){
+
+  const box=$("friendsWait");
+
+  if(
+    !box||
+    box.style.display==="none"||
+    !customMode
+  )return;
+
+  const home=racers.filter(r=>r.finished).length;
+
+  $("friendsWaitText").textContent=
+    "🏁 FINISHED · "+home+" / "+racers.length+
+    " RACERS HOME";
+
+  $("endRace").style.display=
+    net.me.id===net.hostId?"inline-block":"none";
+
+}
+
+function resetResultsPanel(){
+
+  $("resultStars").style.display="";
+  $("unlockMessage").style.display="";
+  $("resultList").style.display="";
+  $("again").style.display="";
+  $("home").style.display="";
+  $("nextLevel").style.display="none";
+  $("friendsResults").style.display="none";
+  $("rematch").style.display="none";
+  $("leaveRoom").style.display="none";
+
+}
+
+function showCustomResults(standings){
+
+  if(!customMode)return;
+
+  restoreDefaultRacersKeepRace();
+
+  state="results";
+
+  hideFriendsWait();
+
+  $("hud").style.display="none";
+  $("touch").style.display="none";
+  $("results").style.display="flex";
+  $("effect").style.opacity=0;
+
+  const mine=standings.find(
+    entry=>entry.id===net.me.id
+  );
+
+  const place=mine?mine.place:standings.length;
+
+  $("resultCircuit").textContent=
+    "FRIEND RACE · ROOM "+
+    (net.room?net.room.code:"")+
+    " · "+LEVEL.name;
+
+  $("resultTitle").textContent=
+
+    place===1
+      ?"CHAMPION!"
+      :place===2
+        ?"2ND PLACE"
+        :place===3
+          ?"3RD PLACE"
+          :"PLACE "+place;
+
+  resetResultsPanel();
+
+  $("resultStars").style.display="none";
+  $("unlockMessage").style.display="none";
+  $("resultList").style.display="none";
+  $("again").style.display="none";
+  $("home").style.display="none";
+
+  $("friendsResults").style.display="block";
+
+  $("friendsResults").innerHTML=standings.map(entry=>`
+
+    <div class="friendResult ${entry.id===net.me.id?"me":""}">
+      <span class="place">${entry.place}</span>
+      <span>${escapeHTML(entry.name)}</span>
+      <span class="time">${
+        entry.time==null?"DNF":formatTime(entry.time)
+      }</span>
+    </div>
+
+  `).join("");
+
+  const host=net.me.id===net.hostId;
+
+  $("rematch").style.display="none";
+  $("leaveRoom").style.display="block";
+
+  if(host){
+
+    $("rematch").style.display="block";
+    $("rematch").textContent="↻ REMATCH";
+
+  }
+
+  chime();
+
+}
+
+function restoreDefaultRacersKeepRace(){
+
+  // Cars go back to their campaign identities, but the results panel
+  // still uses the standings the server just sent.
+  racerPool.forEach((racer,index)=>{
+
+    racer.netRemote=false;
+
+    setRacerIdentity(
+      racer,
+      profiles[index].name,
+      profiles[index].color
+    );
+
+  });
+
+  customMode=false;
+
+}
+
+// ----------------------------------------------------------
+// UI wiring
+// ----------------------------------------------------------
+
+$("friendsButton").onclick=()=>{
+  openFriends();
+};
+
+$("friendsBack").onclick=()=>{
+
+  leaveRoom(true);
+
+  closeFriends();
+  mainMenu();
+
+};
+
+$("lobbyLeave").onclick=()=>{
+
+  leaveRoom(false);
+
+  if(customMode)exitCustomMode();
+
+  showFriendError("");
+  $("friendsSetup").style.display="block";
+  $("friendsLobby").style.display="none";
+
+};
+
+$("createRoom").onclick=async()=>{
+
+  showFriendError("");
+
+  const name=friendName();
+
+  try{
+
+    if(!net.connected)await netConnect();
+
+    if(!netSend({
+      t:"create",
+      name,
+      level:currentLevel
+    })){
+
+      throw new Error("Not connected to the server.");
+
+    }
+
+  }catch(error){
+
+    showFriendError(error.message||"Could not create a room.");
+
+  }
+
+};
+
+$("joinRoom").onclick=()=>{
+
+  const code=($("roomCode").value||"")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g,"");
+
+  if(code.length!==4){
+
+    showFriendError("Enter the 4-character room code.");
+
+    return;
+
+  }
+
+  showFriendError("");
+
+  const name=friendName();
+
+  (async()=>{
+
+    try{
+
+      if(!net.connected)await netConnect();
+
+      if(!netSend({t:"join",code,name})){
+
+        throw new Error("Not connected to the server.");
+
+      }
+
+    }catch(error){
+
+      showFriendError(error.message||"Could not join that room.");
+
+    }
+
+  })();
+
+};
+
+$("copyInvite").onclick=()=>{
+
+  if(!net.room)return;
+
+  const url=new URL(location.href);
+
+  url.searchParams.set("room",net.room.code);
+  url.searchParams.set("level",String(net.room.level));
+
+  const server=($("friendServer").value||"").trim();
+
+  if(server)url.searchParams.set("server",server);
+
+  const link=url.href;
+  const button=$("copyInvite");
+
+  const done=()=>{
+
+    button.textContent="✅ LINK COPIED";
+
+    setTimeout(()=>{
+      button.textContent="🔗 COPY INVITE LINK";
+    },1800);
+
+  };
+
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+
+    navigator.clipboard
+      .writeText(link)
+      .then(done)
+      .catch(()=>window.prompt("Copy this invite link:",link));
+
+  }else{
+
+    window.prompt("Copy this invite link:",link);
+
+  }
+
+};
+
+$("lobbyStart").onclick=()=>{
+
+  netSend({t:"start"});
+
+};
+
+$("rematch").onclick=()=>{
+
+  netSend({t:"rematch"});
+
+};
+
+$("leaveRoom").onclick=()=>{
+
+  leaveRoom(false);
+
+  exitCustomMode();
+
+  openFriends();
+
+};
+
+$("endRace").onclick=()=>{
+
+  netSend({t:"end"});
+
+};
+
+$("restart").onclick=()=>{
+
+  if(customMode)return;
+
+  startGame();
+
+};
+
+$("quit").onclick=()=>{
+
+  if(customMode){
+
+    leaveRoom(true);
+    exitCustomMode();
+    openFriends();
+
+    return;
+
+  }
+
+  mainMenu();
+
+};
+
+// Enter submits the name / code fields.
+[
+  ["friendName",()=>$("createRoom").click()],
+  ["friendServer",()=>$("createRoom").click()],
+  ["roomCode",()=>$("joinRoom").click()]
+].forEach(([id,action])=>{
+
+  $(id).addEventListener("keydown",event=>{
+
+    if(event.key==="Enter"){
+
+      event.preventDefault();
+      action();
+
+    }
+
+  });
+
+});
+
+// A room link (?room=CODE) joins automatically after a circuit switch.
+function bootFriends(){
+
+  $("friendName").value=$("friendName").value||savedName();
+  $("friendServer").value=$("friendServer").value||savedServer();
+
+  const params=new URLSearchParams(location.search);
+
+  const serverParam=params.get("server");
+
+  if(serverParam){
+
+    $("friendServer").value=serverParam;
+    saveServer(serverParam);
+
+  }
+
+  const code=(params.get("room")||"")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g,"")
+    .slice(0,4);
+
+  if(!code)return;
+
+  $("roomCode").value=code;
+
+  openFriends();
+
+  if(!savedServer()){
+
+    showFriendError(
+      "Room "+code+" — paste your socket server URL, then tap JOIN."
+    );
+
+    return;
+
+  }
+
+  $("joinRoom").click();
+
+}
+
+bootFriends();
 
 
 // ==========================================================

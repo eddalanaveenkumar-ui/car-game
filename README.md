@@ -27,6 +27,24 @@ Then visit the printed URL. Everything is static — no build step and no npm de
 
 Touch controls appear automatically on mobile devices.
 
+## Friend Race (private rooms, 2-8 players)
+
+A socket-based multiplayer mode: create a private room, share the 4-character code, and race up to 7 friends. **A room cannot start until 2 racers are in it.**
+
+1. Deploy `server/` on Render (see [server/README.md](server/README.md)) — it is a plain WebSocket service with `ws` as its only dependency.
+2. In the game: **Main menu -> 🤝 FRIEND RACE**, paste your server URL (`https://your-app.onrender.com`), enter a name, then **CREATE ROOM**.
+3. Friends open the same game, pick **JOIN**, and type the room code. The URL and name are remembered per device.
+
+How a friend race works:
+
+- The host picks the circuit implicitly: the room uses the host's current circuit, and any joiner is loaded into that exact circuit automatically (the page reloads once, keeping the campaign pointers intact).
+- The lobby lists everyone with the host marked; the host's **START RACE** stays disabled until a second racer joins.
+- During the race the local car is simulated at 60 Hz and a compact snapshot (position, lane, speed, drift, nitro state) goes to the server ~22 times a second; every client renders the other cars from those snapshots, with one-way latency compensation and smoothing. No AI filler cars — it is friends only.
+- Finishing shows a "waiting for friends" banner with live standings; the host can end the race for everyone. Results list the full order with times, then the host can start a **REMATCH** back in the same lobby.
+- If the host leaves, the next racer is promoted automatically. If a player loses the connection mid-race, they are dropped back to the friend menu.
+
+Room links look like `?room=CODE&server=https://your-server`, so you can also share a URL that opens the join screen with the server already filled in.
+
 ## Mobile
 
 The game runs **landscape only** on phones and tablets:
@@ -44,9 +62,15 @@ Speed lines are drawn on a 2D canvas overlay above the 3D scene. They fade in at
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The whole game — markup, styles and game logic in one file, including the touch HUD and the speed-line overlay |
+| `index.html` | The whole game — markup, styles and game logic in one file, including the touch HUD, the speed-line overlay and the friend-room client |
 | `three.min.js` | Three.js r15x build (classic script, not an ES module) |
+| `server/` | Standalone WebSocket server for friend rooms (`npm start`, one dependency) |
+| `render.yaml` | Render blueprint for deploying `server/` |
 
 ## Deployment
 
-The site is static, so any static host works. On Vercel no build command or output directory is required: the repository root is served as-is.
+**Game (static):** any static host works. On Vercel no build command or output directory is required — the repository root is served as-is, and `server/` is ignored as plain files.
+
+**Friend rooms (socket server):** deploy `server/` on Render as a Web Service (`npm install` / `npm start`, health check `/health`), or apply the included `render.yaml` blueprint. Full steps and the message protocol are in [server/README.md](server/README.md).
+
+To bake the server address into the build, set `DEFAULT_SOCKET_SERVER` near the top of the friend-room block in `index.html`; otherwise players paste the URL once and it is stored in `localStorage`.
