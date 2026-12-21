@@ -1381,6 +1381,112 @@ body.touch-mode #touch button:active{
   box-shadow:none;
 }
 
+/* ==========================================
+   VOICE CHAT
+========================================== */
+
+#voiceAudio{
+  position:fixed;
+  left:-10px;
+  bottom:0;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  opacity:0;
+  pointer-events:none;
+}
+
+#voiceToggle,
+#voiceResults{
+  width:100%;
+  margin:0 0 12px;
+  min-height:44px;
+  font-size:12px;
+  background:linear-gradient(135deg,#2b7dff,#1549a8);
+  color:#eaf2ff;
+  box-shadow:0 8px 20px #1549a845;
+}
+
+#voiceToggle.on,
+#voiceResults.on{
+  background:linear-gradient(135deg,#1fa07d,#116a58);
+  box-shadow:0 8px 22px #0f8f6c40;
+}
+
+#voiceToggle.mute,
+#voiceResults.mute{
+  background:linear-gradient(135deg,#a24343,#5f2222);
+  box-shadow:0 8px 20px #5f222245;
+}
+
+#voiceToggle:disabled,
+#voiceResults:disabled{
+  filter:grayscale(.55) brightness(.8);
+  cursor:not-allowed;
+  box-shadow:none;
+}
+
+.voiceBadge{
+  font-size:12px;
+  line-height:1;
+  margin-left:auto;
+  opacity:.2;
+  transition:opacity .15s ease,transform .15s ease;
+}
+
+.voiceBadge.on{
+  opacity:1;
+}
+
+.friendPlayer .tag{
+  margin-left:0;
+}
+
+.friendPlayer.speaking{
+  background:#25dc9b1f;
+  box-shadow:inset 0 0 0 1px #25dc9b88;
+}
+
+.friendPlayer.speaking .voiceBadge{
+  transform:scale(1.3);
+  text-shadow:0 0 10px #25dc9b;
+}
+
+.micGlyph{
+  font-size:10px;
+  line-height:1;
+  margin-left:2px;
+  opacity:.6;
+}
+
+.micGlyph.talking{
+  opacity:1;
+  text-shadow:0 0 8px #25dc9b;
+}
+
+#voiceButton.on{
+  background:#1c7d63c9;
+}
+
+#voiceButton.mute{
+  background:#8f3b3bc9;
+}
+
+#voiceButton.talking{
+  background:#1c9c7bdd;
+  box-shadow:0 0 0 3px #25dc9b70;
+}
+
+#voiceButton.unsupported{
+  opacity:.45;
+}
+
+body.touch-mode #voiceToggle,
+body.touch-mode #voiceResults{
+  min-height:46px;
+  font-size:12px;
+}
+
 #friendsWait{
   position:absolute;
   left:50%;
@@ -1611,6 +1717,8 @@ body.touch-mode .friendPlayer{
     <button id="pauseButton">Ⅱ</button>
     <button id="soundButton">♫</button>
     <button id="fullButton">⛶</button>
+    <button id="voiceButton" style="display:none"
+      title="Voice chat">🎙</button>
   </div>
 
   <div id="countdown"></div>
@@ -1683,7 +1791,7 @@ body.touch-mode .friendPlayer{
   <div class="panel">
 
     <div class="eyebrow">
-      PRIVATE ROOMS · 2-8 RACERS
+      PRIVATE ROOMS · 2-8 RACERS · VOICE
     </div>
 
     <h1 id="friendsTitle">
@@ -1709,6 +1817,9 @@ body.touch-mode .friendPlayer{
       <div class="friendHint">
         The official server is already filled in — just create a room.
         Running your own copy of <b>server/</b>? Paste its URL here instead.
+        <br><br>
+        🎙 <b>Voice chat is built in</b> — turn the microphone on in the
+        lobby and talk while you race. Headphones recommended.
       </div>
 
       <button id="createRoom" class="primary">🏠 CREATE ROOM</button>
@@ -1734,6 +1845,10 @@ body.touch-mode .friendPlayer{
       <div id="lobbyCircuit"></div>
 
       <button id="copyInvite" class="secondary">🔗 COPY INVITE LINK</button>
+
+      <button id="voiceToggle" class="secondary">
+        🎙 ENABLE VOICE CHAT
+      </button>
 
       <div id="lobbyPlayers" class="friendPlayers"></div>
 
@@ -1782,6 +1897,10 @@ body.touch-mode .friendPlayer{
 
     <button id="leaveRoom" class="secondary">LEAVE ROOM</button>
 
+    <button id="voiceResults" class="secondary" style="display:none">
+      🎙 VOICE CHAT
+    </button>
+
     <button id="nextLevel" class="primary">
       NEXT LEVEL ➜
     </button>
@@ -1796,6 +1915,8 @@ body.touch-mode .friendPlayer{
 
   </div>
 </div>
+
+<div id="voiceAudio"></div>
 
 <script src="./three.min.js"></script>
 
@@ -5856,6 +5977,7 @@ function updateHUD(dt){
           style="background:${colorHex(r.color)}">
         </span>
         <span>${r.name}</span>
+        ${voiceLeaderBadge(r)}
         ${r.finished?"✓":""}
       </div>
     `).join("");
@@ -7945,6 +8067,8 @@ function netSend(payload){
 
 function netHandleClose(){
 
+  voiceStop();
+
   if(customMode){
 
     leaveRoom(false);
@@ -7997,6 +8121,8 @@ function netHandle(message){
       net.level=message.level;
       net.me=message.you;
 
+      voiceSync();
+
       if(message.level!==currentLevel){
 
         switchCircuit(message.level,message.code);
@@ -8026,6 +8152,12 @@ function netHandle(message){
     case "states":
 
       netApplyStates(message.players);
+
+      break;
+
+    case "voice":
+
+      voiceOnSignal(message);
 
       break;
 
@@ -8289,8 +8421,10 @@ function renderLobby(){
 
   $("lobbyPlayers").innerHTML=room.players.map(player=>`
 
-    <div class="friendPlayer ${player.id===net.me.id?"me":""}">
+    <div class="friendPlayer ${player.id===net.me.id?"me":""}"
+      data-voice="${escapeHTML(player.id)}">
       <span>${escapeHTML(player.name)}</span>
+      <span class="voiceBadge ${player.mic?"on":""}">🎙</span>
       <span class="tag">
         ${player.id===room.hostId?"HOST":""}${
           player.id===net.me.id?
@@ -8314,6 +8448,9 @@ function renderLobby(){
       ?"Share the room code — a race needs at least 2 friends."
       :"Everyone is on this circuit. Start when you are ready.")
     :"Waiting for the host to start the race…";
+
+  voiceRefresh();
+  voicePaint();
 
 }
 
@@ -8426,6 +8563,8 @@ function startCustomRace(){
 
   hideFriendsWait();
 
+  voiceRefresh();
+
 }
 
 function returnToLobby(){
@@ -8481,6 +8620,8 @@ function exitCustomMode(){
 }
 
 function leaveRoom(closeSocket){
+
+  voiceStop();
 
   netSend({t:"leave"});
 
@@ -8700,6 +8841,7 @@ function resetResultsPanel(){
   $("home").style.display="";
   $("nextLevel").style.display="none";
   $("friendsResults").style.display="none";
+  $("voiceResults").style.display="none";
   $("rematch").style.display="none";
   $("leaveRoom").style.display="none";
 
@@ -8751,6 +8893,10 @@ function showCustomResults(standings){
 
   $("friendsResults").style.display="block";
 
+  $("voiceResults").style.display="block";
+
+  voiceRefresh();
+
   $("friendsResults").innerHTML=standings.map(entry=>`
 
     <div class="friendResult ${entry.id===net.me.id?"me":""}">
@@ -8798,6 +8944,965 @@ function restoreDefaultRacersKeepRace(){
   customMode=false;
 
 }
+
+
+// ==========================================================
+// VOICE CHAT · WEBRTC AUDIO MESH OVER THE ROOM SOCKET
+// ----------------------------------------------------------
+// Every racer who turns the microphone on opens a direct peer
+// connection to the others in the room. The socket server never
+// sees the audio — it only relays the SDP / ICE handshake.
+// ==========================================================
+
+const VOICE_ICE_SERVERS=[
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:"stun:stun1.l.google.com:19302"},
+  {urls:"stun:stun.cloudflare.com:3478"}
+];
+
+// Waveform loudness that counts as "talking".
+const VOICE_TALK_LEVEL=.018;
+const VOICE_TALK_HOLD=320;
+
+const voice={
+  on:false,
+  muted:false,
+  busy:false,
+  stream:null,
+  ctx:null,
+  localSource:null,
+  localAnalyser:null,
+  peers:new Map(),
+  last:new Map(),
+  buffer:null
+};
+
+function voiceSupported(){
+
+  return !!(
+    window.RTCPeerConnection&&
+    navigator.mediaDevices&&
+    typeof navigator.mediaDevices.getUserMedia==="function"
+  );
+
+}
+
+function voiceOrder(id){
+
+  const digits=String(id||"").replace(/\D/g,"");
+
+  return digits?Number(digits):0;
+
+}
+
+// The lower id calls, the higher one answers. One caller per pair
+// keeps both ends from offering at the same moment.
+function voiceOfferer(peerId){
+
+  return voiceOrder(net.me.id)<voiceOrder(peerId);
+
+}
+
+function voiceHearing(){
+
+  for(const entry of voice.peers.values()){
+
+    if(!entry.pc)continue;
+
+    if(
+      entry.pc.connectionState==="connected"||
+      entry.pc.connectionState==="connecting"
+    )return true;
+
+  }
+
+  return false;
+
+}
+
+function voiceMicOn(id){
+
+  if(!id)return false;
+
+  if(id===net.me.id)return !!(voice.on&&!voice.muted);
+
+  const players=net.room&&net.room.players;
+
+  if(players){
+
+    const player=players.find(entry=>entry.id===id);
+
+    if(player)return !!player.mic;
+
+  }
+
+  return false;
+
+}
+
+function voiceAudioContext(){
+
+  if(voice.ctx)return voice.ctx;
+
+  const Ctor=window.AudioContext||window.webkitAudioContext;
+
+  if(!Ctor)return null;
+
+  try{voice.ctx=new Ctor();}
+  catch(error){return null;}
+
+  return voice.ctx;
+
+}
+
+function voiceSpeaking(id,now){
+
+  const at=voice.last.get(id);
+
+  if(!at)return false;
+
+  return (now===undefined?performance.now():now)-at<VOICE_TALK_HOLD;
+
+}
+
+function voiceRead(analyser){
+
+  if(!analyser)return 0;
+
+  if(!voice.buffer||voice.buffer.length!==analyser.fftSize){
+
+    voice.buffer=new Uint8Array(analyser.fftSize);
+
+  }
+
+  try{analyser.getByteTimeDomainData(voice.buffer);}
+  catch(error){return 0;}
+
+  let sum=0;
+
+  for(let i=0;i<voice.buffer.length;i++){
+
+    const value=(voice.buffer[i]-128)/128;
+
+    sum+=value*value;
+
+  }
+
+  return Math.sqrt(sum/voice.buffer.length);
+
+}
+
+function voiceListen(entry,stream){
+
+  const ctx=voiceAudioContext();
+
+  if(!ctx||typeof ctx.createMediaStreamSource!=="function")return;
+
+  try{
+
+    if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+
+    if(entry.source)entry.source.disconnect();
+
+    entry.source=ctx.createMediaStreamSource(stream);
+    entry.analyser=ctx.createAnalyser();
+    entry.analyser.fftSize=512;
+
+    // Deliberately not wired to the speakers: the <audio> element
+    // plays the stream, the analyser only measures it for the UI.
+    entry.source.connect(entry.analyser);
+
+  }catch(error){}
+
+}
+
+function voicePlayAll(){
+
+  document.querySelectorAll("#voiceAudio audio").forEach(audio=>{
+
+    const started=audio.play();
+
+    if(started&&typeof started.catch==="function")started.catch(()=>{});
+
+  });
+
+}
+
+function voiceAttachRemote(peerId,entry,stream){
+
+  if(!stream)return;
+
+  if(!entry.audio){
+
+    const audio=document.createElement("audio");
+
+    audio.autoplay=true;
+    audio.setAttribute("playsinline","");
+    audio.setAttribute("data-voice-peer",peerId);
+
+    const host=$("voiceAudio")||document.body;
+
+    host.appendChild(audio);
+
+    entry.audio=audio;
+
+  }
+
+  if(entry.audio.srcObject!==stream)entry.audio.srcObject=stream;
+
+  voicePlayAll();
+
+  if(!entry.analyser)voiceListen(entry,stream);
+
+}
+
+function voiceAddPeer(peerId){
+
+  const existing=voice.peers.get(peerId);
+
+  if(existing)return existing;
+
+  const entry={
+    pc:null,
+    audio:null,
+    source:null,
+    analyser:null,
+    polite:!voiceOfferer(peerId),
+    makingOffer:false,
+    ignoreOffer:false,
+    pendingIce:[],
+    restarted:false
+  };
+
+  voice.peers.set(peerId,entry);
+
+  return entry;
+
+}
+
+// Safari before 15.4 (and a few embedded webviews) cannot infer the
+// description type, so fall back to the explicit create/ set pair.
+async function voiceSetLocal(pc){
+
+  try{
+    await pc.setLocalDescription();
+    return;
+  }catch(error){}
+
+  if(pc.signalingState==="have-remote-offer"){
+
+    await pc.setLocalDescription(await pc.createAnswer());
+    return;
+
+  }
+
+  await pc.setLocalDescription(await pc.createOffer());
+
+}
+
+function voiceCreatePC(peerId,entry){
+
+  const pc=new RTCPeerConnection({
+    iceServers:VOICE_ICE_SERVERS,
+    bundlePolicy:"max-bundle"
+  });
+
+  entry.pc=pc;
+
+  const track=voice.stream?voice.stream.getAudioTracks()[0]:null;
+
+  if(track)pc.addTrack(track,voice.stream);
+  else pc.addTransceiver("audio",{direction:"recvonly"});
+
+  pc.onicecandidate=event=>{
+
+    if(!event.candidate)return;
+
+    const candidate=
+      typeof event.candidate.toJSON==="function"
+        ?event.candidate.toJSON()
+        :event.candidate;
+
+    netSend({t:"voice",to:peerId,kind:"ice",data:candidate});
+
+  };
+
+  pc.ontrack=event=>{
+
+    let stream=event.streams&&event.streams[0];
+
+    if(
+      !stream&&event.track&&
+      typeof window.MediaStream==="function"
+    ){
+
+      stream=new window.MediaStream([event.track]);
+
+    }
+
+    voiceAttachRemote(peerId,entry,stream);
+
+  };
+
+  pc.onnegotiationneeded=async()=>{
+
+    try{
+
+      entry.makingOffer=true;
+
+      await voiceSetLocal(pc);
+
+      const description=pc.localDescription;
+
+      if(!description)return;
+
+      netSend({
+        t:"voice",
+        to:peerId,
+        kind:"offer",
+        data:{type:description.type,sdp:description.sdp}
+      });
+
+    }catch(error){
+    }finally{
+
+      entry.makingOffer=false;
+
+    }
+
+  };
+
+  pc.onconnectionstatechange=()=>{
+
+    // One ICE restart if the network moved under us (wifi ⇄ mobile).
+    if(pc.connectionState==="failed"&&!entry.restarted){
+
+      entry.restarted=true;
+
+      try{pc.restartIce();}catch(error){}
+
+    }
+
+    voiceRefresh();
+
+  };
+
+  return pc;
+
+}
+
+function voiceFlushIce(entry){
+
+  const pending=entry.pendingIce;
+
+  entry.pendingIce=[];
+
+  pending.forEach(candidate=>{
+
+    Promise.resolve(entry.pc.addIceCandidate(candidate)).catch(()=>{});
+
+  });
+
+}
+
+function voiceDropPeer(peerId,notify){
+
+  const entry=voice.peers.get(peerId);
+
+  if(!entry)return;
+
+  voice.peers.delete(peerId);
+  voice.last.delete(peerId);
+
+  if(notify)netSend({t:"voice",to:peerId,kind:"bye"});
+
+  try{if(entry.source)entry.source.disconnect();}
+  catch(error){}
+
+  if(entry.audio){
+
+    try{entry.audio.pause();}catch(error){}
+
+    entry.audio.srcObject=null;
+    entry.audio.remove();
+
+  }
+
+  if(entry.pc){
+
+    try{
+
+      entry.pc.onicecandidate=null;
+      entry.pc.ontrack=null;
+      entry.pc.onnegotiationneeded=null;
+      entry.pc.onconnectionstatechange=null;
+
+      entry.pc.close();
+
+    }catch(error){}
+
+  }
+
+}
+
+function voiceCloseAll(notify){
+
+  [...voice.peers.keys()].forEach(peerId=>voiceDropPeer(peerId,notify));
+
+}
+
+function voicePushTrack(){
+
+  if(!voice.stream)return;
+
+  const track=voice.stream.getAudioTracks()[0];
+
+  if(!track)return;
+
+  for(const entry of voice.peers.values()){
+
+    const pc=entry.pc;
+
+    if(!pc||typeof pc.getSenders!=="function")continue;
+
+    const sending=pc.getSenders().some(sender=>sender.track===track);
+
+    if(sending)continue;
+
+    try{pc.addTrack(track,voice.stream);}
+    catch(error){}
+
+  }
+
+}
+
+// Matches the live room list against the peer connections we keep.
+function voiceSync(){
+
+  const room=net.room;
+
+  if(!room||!room.players){
+
+    voiceCloseAll(false);
+    voiceRefresh();
+
+    return;
+
+  }
+
+  const here=new Set();
+
+  for(const player of room.players){
+
+    if(player.id===net.me.id)continue;
+
+    here.add(player.id);
+
+    if(!(voice.on||player.mic)){
+
+      voiceDropPeer(player.id,true);
+      continue;
+
+    }
+
+    if(voice.peers.has(player.id))continue;
+
+    // Only the lower id calls; the other side answers the offer.
+    if(!voiceOfferer(player.id))continue;
+
+    voiceCreatePC(player.id,voiceAddPeer(player.id));
+
+  }
+
+  [...voice.peers.keys()].forEach(peerId=>{
+
+    if(!here.has(peerId))voiceDropPeer(peerId,true);
+
+  });
+
+  voiceRefresh();
+
+}
+
+async function voiceOnSignal(message){
+
+  const from=String(message.from||"");
+  const kind=String(message.kind||"");
+
+  if(!from||from===net.me.id)return;
+
+  if(kind==="bye"){
+
+    voiceDropPeer(from,false);
+    return;
+
+  }
+
+  const players=net.room&&net.room.players;
+
+  if(!players||!players.some(player=>player.id===from))return;
+
+  const entry=voiceAddPeer(from);
+
+  if(!entry.pc)voiceCreatePC(from,entry);
+
+  const pc=entry.pc;
+
+  if(!pc)return;
+
+  if(kind==="offer"){
+
+    const data=message.data||{};
+
+    if(typeof data.sdp!=="string")return;
+
+    const collision=entry.makingOffer||pc.signalingState!=="stable";
+
+    entry.ignoreOffer=!entry.polite&&collision;
+
+    if(entry.ignoreOffer)return;
+
+    try{
+
+      await pc.setRemoteDescription({type:"offer",sdp:data.sdp});
+      await voiceSetLocal(pc);
+
+      if(!pc.localDescription)return;
+
+      netSend({
+        t:"voice",
+        to:from,
+        kind:"answer",
+        data:{
+          type:pc.localDescription.type,
+          sdp:pc.localDescription.sdp
+        }
+      });
+
+      voiceFlushIce(entry);
+
+    }catch(error){}
+
+    return;
+
+  }
+
+  if(kind==="answer"){
+
+    const data=message.data||{};
+
+    if(typeof data.sdp!=="string")return;
+    if(pc.signalingState!=="have-local-offer")return;
+
+    try{
+
+      await pc.setRemoteDescription({type:"answer",sdp:data.sdp});
+      voiceFlushIce(entry);
+
+    }catch(error){}
+
+    return;
+
+  }
+
+  if(kind==="ice"){
+
+    const candidate=message.data;
+
+    if(!candidate)return;
+
+    if(!pc.remoteDescription||!pc.remoteDescription.type){
+
+      entry.pendingIce.push(candidate);
+      return;
+
+    }
+
+    try{await pc.addIceCandidate(candidate);}
+    catch(error){}
+
+  }
+
+}
+
+function voiceLocalMeter(){
+
+  if(!voice.stream)return;
+
+  const ctx=voiceAudioContext();
+
+  if(!ctx||typeof ctx.createMediaStreamSource!=="function")return;
+
+  try{
+
+    if(voice.localSource)voice.localSource.disconnect();
+
+    voice.localSource=ctx.createMediaStreamSource(voice.stream);
+    voice.localAnalyser=ctx.createAnalyser();
+    voice.localAnalyser.fftSize=512;
+
+    voice.localSource.connect(voice.localAnalyser);
+
+  }catch(error){}
+
+}
+
+function voiceFail(message){
+
+  voice.error=message||"";
+
+  const panel=$("friends");
+
+  if(panel&&panel.style.display==="flex")showFriendError(voice.error);
+
+}
+
+async function voiceStart(){
+
+  if(voice.busy||voice.on)return;
+
+  if(!voiceSupported()){
+
+    voiceFail(
+      "Voice chat needs a browser with WebRTC and microphone "+
+      "support, on an https page."
+    );
+
+    return;
+
+  }
+
+  if(!net.room){
+
+    voiceFail("Join a friend room first — voice is between room players.");
+
+    return;
+
+  }
+
+  voice.busy=true;
+
+  voiceRefresh();
+
+  let stream=null;
+
+  try{
+
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:{
+        echoCancellation:true,
+        noiseSuppression:true,
+        autoGainControl:true
+      },
+      video:false
+    });
+
+  }catch(error){
+
+    const name=(error&&(error.name||error.message))||"";
+
+    voice.busy=false;
+
+    if(name==="NotAllowedError"||name==="SecurityError"){
+
+      voiceFail(
+        "Microphone blocked. Allow the mic for this site, then tap again."
+      );
+
+    }else if(name==="NotFoundError"||name==="DevicesNotFoundError"){
+
+      voiceFail("No microphone found on this device.");
+
+    }else if(name==="NotReadableError"){
+
+      voiceFail("Your microphone is busy in another app or tab.");
+
+    }else{
+
+      voiceFail("Could not start the microphone. "+name);
+
+    }
+
+    voiceRefresh();
+
+    return;
+
+  }
+
+  voice.busy=false;
+
+  // The room may have gone while the permission prompt was open.
+  if(!net.room||voice.on){
+
+    stream.getTracks().forEach(track=>{
+
+      try{track.stop();}catch(error){}
+
+    });
+
+    voiceRefresh();
+
+    return;
+
+  }
+
+  voice.stream=stream;
+  voice.on=true;
+  voice.muted=false;
+
+  stream.getAudioTracks().forEach(track=>{
+
+    track.enabled=true;
+
+    if(typeof track.addEventListener==="function"){
+
+      track.addEventListener("ended",()=>{
+
+        if(voice.stream===stream){
+
+          voiceStop("The microphone was disconnected.");
+
+        }
+
+      });
+
+    }
+
+  });
+
+  const ctx=voiceAudioContext();
+
+  if(ctx&&ctx.state==="suspended")ctx.resume().catch(()=>{});
+
+  voiceLocalMeter();
+  voiceSync();
+  voicePushTrack();
+
+  netSend({t:"mic",on:1});
+
+  const panel=$("friends");
+
+  if(panel&&panel.style.display==="flex")showFriendError("");
+
+  voiceRefresh();
+  voicePaint();
+
+}
+
+function voiceMute(muted){
+
+  if(!voice.on)return;
+
+  voice.muted=!!muted;
+
+  if(voice.stream){
+
+    voice.stream.getAudioTracks().forEach(track=>{
+
+      track.enabled=!voice.muted;
+
+    });
+
+  }
+
+  netSend({t:"mic",on:voice.muted?0:1});
+
+  voiceRefresh();
+  voicePaint();
+
+}
+
+function voiceStop(reason){
+
+  const wasOn=voice.on;
+
+  if(voice.stream){
+
+    voice.stream.getTracks().forEach(track=>{
+
+      try{
+        track.enabled=false;
+        track.stop();
+      }catch(error){}
+
+    });
+
+  }
+
+  voice.stream=null;
+  voice.on=false;
+  voice.muted=false;
+  voice.busy=false;
+
+  try{if(voice.localSource)voice.localSource.disconnect();}
+  catch(error){}
+
+  voice.localSource=null;
+  voice.localAnalyser=null;
+  voice.last.clear();
+
+  voiceCloseAll(true);
+
+  if(wasOn)netSend({t:"mic",on:0});
+
+  if(reason)voiceFail(reason);
+
+  voiceRefresh();
+  voicePaint();
+
+}
+
+function voiceToggleClick(){
+
+  if(!voiceSupported()){
+
+    voiceFail(
+      "Voice chat needs a browser with WebRTC and microphone "+
+      "support, on an https page."
+    );
+
+    return;
+
+  }
+
+  if(!net.room){
+
+    voiceFail("Join a friend room first — voice is between room players.");
+
+    return;
+
+  }
+
+  if(!voice.on){
+
+    voiceStart();
+    return;
+
+  }
+
+  voiceMute(!voice.muted);
+
+}
+
+function voiceRefresh(){
+
+  const supported=voiceSupported();
+  const inRoom=!!net.room;
+  const hearing=voiceHearing();
+
+  let label;
+
+  if(!supported)label="🎙 VOICE CHAT UNSUPPORTED";
+  else if(!inRoom)label="🎙 VOICE CHAT · JOIN A ROOM";
+  else if(voice.busy)label="🎙 STARTING VOICE…";
+  else if(!voice.on){
+    label=hearing?"🔊 LISTENING · TAP TO TALK":"🎙 ENABLE VOICE CHAT";
+  }else if(voice.muted)label="🔇 MUTED · TAP TO UNMUTE";
+  else label="🎙 VOICE ON · TAP TO MUTE";
+
+  const state=
+    !supported||!inRoom||voice.busy
+      ?""
+      :!voice.on
+        ?""
+        :voice.muted?"mute":"on";
+
+  ["voiceToggle","voiceResults"].forEach(id=>{
+
+    const button=$(id);
+
+    if(!button)return;
+
+    button.textContent=label;
+    button.className="secondary"+ (state?" "+state:"");
+    button.disabled=!supported||!inRoom||voice.busy;
+
+  });
+
+  const button=$("voiceButton");
+
+  if(!button)return;
+
+  button.style.display=inRoom?"":"none";
+  button.className=
+    (voice.on?(voice.muted?"mute":"on"):"off")+
+    (supported?"":" unsupported");
+  button.textContent=
+    voice.on?(voice.muted?"🔇":"🎙"):(hearing?"🎧":"🎙");
+  button.title=label;
+
+}
+
+function voiceLeaderBadge(racer){
+
+  const id=racer&&racer.netId;
+
+  if(!id||!net.room||!voiceMicOn(id))return "";
+
+  const talking=voiceSpeaking(id);
+
+  return `<span class="micGlyph${talking?" talking":""}">🎙</span>`;
+
+}
+
+function voicePaint(now){
+
+  const stamp=now===undefined?performance.now():now;
+
+  document.querySelectorAll("[data-voice]").forEach(node=>{
+
+    node.classList.toggle(
+      "speaking",
+      voiceSpeaking(node.getAttribute("data-voice"),stamp)
+    );
+
+  });
+
+  const button=$("voiceButton");
+
+  if(button){
+
+    button.classList.toggle(
+      "talking",
+      !!(voice.on&&!voice.muted&&voiceSpeaking(net.me.id,stamp))
+    );
+
+  }
+
+}
+
+function voiceTick(){
+
+  const now=performance.now();
+
+  if(
+    voice.on&&!voice.muted&&
+    voiceRead(voice.localAnalyser)>VOICE_TALK_LEVEL
+  ){
+
+    voice.last.set(net.me.id,now);
+
+  }
+
+  for(const [id,entry] of voice.peers){
+
+    if(voiceRead(entry.analyser)>VOICE_TALK_LEVEL){
+
+      voice.last.set(id,now);
+
+    }
+
+  }
+
+  if(voice.on||voice.peers.size>0)voicePaint(now);
+
+}
+
+setInterval(voiceTick,120);
+
+// Browsers may hold the first play() until the page is tapped, so
+// every gesture retries the peer audio elements.
+window.addEventListener("pointerdown",voicePlayAll);
 
 // ----------------------------------------------------------
 // UI wiring
@@ -8940,6 +10045,12 @@ $("copyInvite").onclick=()=>{
   }
 
 };
+
+$("voiceToggle").onclick=voiceToggleClick;
+
+$("voiceResults").onclick=voiceToggleClick;
+
+$("voiceButton").onclick=voiceToggleClick;
 
 $("lobbyStart").onclick=()=>{
 

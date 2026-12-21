@@ -47,6 +47,16 @@ How a friend race works:
 
 Room links look like `?room=CODE&server=https://your-server`, so you can also share a URL that opens the join screen with the server already filled in.
 
+### Voice chat
+
+Race and lobby talk to each other from inside the game — no app, no meeting link:
+
+- In the lobby (or from the mic button in the HUD during a race, or from the results screen) tap **🎙 ENABLE VOICE CHAT** and allow the microphone. Everyone else in the room hears you immediately.
+- Tap again to mute; the room sees a muted mic. A player who has not enabled a mic can still hear everyone who has ("🔊 LISTENING · TAP TO TALK").
+- A green pulse on a lobby row or on the leaderboard marks whoever is talking right now. Headphones keep the echo out.
+- Voice runs **peer-to-peer over WebRTC**; the socket server only relays the offer/answer/ICE handshake, so audio never goes through Render. It uses public STUN servers, which covers home and mobile networks; a strict corporate NAT on both ends can block it.
+- Voice needs `https` (the Vercel URL is fine) or `localhost`. Leaving the room, quitting or losing the connection stops the microphone and closes every call.
+
 ## Mobile
 
 The game runs **landscape only** on phones and tablets:
@@ -64,7 +74,7 @@ Speed lines are drawn on a 2D canvas overlay above the 3D scene. They fade in at
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The whole game — markup, styles and game logic in one file, including the touch HUD, the speed-line overlay and the friend-room client |
+| `index.html` | The whole game — markup, styles and game logic in one file, including the touch HUD, the speed-line overlay, the friend-room client and the WebRTC voice mesh |
 | `three.min.js` | Three.js r15x build (classic script, not an ES module) |
 | `server/` | Standalone WebSocket server for friend rooms (`npm start`, one dependency) |
 | `render.yaml` | Render blueprint for deploying `server/` |
@@ -73,6 +83,6 @@ Speed lines are drawn on a 2D canvas overlay above the 3D scene. They fade in at
 
 **Game (static):** any static host works. On Vercel no build command or output directory is required — the repository root is served as-is, and `server/` is ignored as plain files.
 
-**Friend rooms (socket server):** deploy `server/` on Render as a Web Service (`npm install` / `npm start`, health check `/health`), or apply the included `render.yaml` blueprint. Full steps and the message protocol are in [server/README.md](server/README.md).
+**Friend rooms + voice (socket server):** deploy `server/` on Render as a Web Service (`npm install` / `npm start`, health check `/health`), or apply the included `render.yaml` blueprint. The same service relays voice signaling. Full steps and the message protocol are in [server/README.md](server/README.md).
 
 To bake the server address into the build, set `DEFAULT_SOCKET_SERVER` near the top of the friend-room block in `index.html`; otherwise players paste the URL once and it is stored in `localStorage`.
