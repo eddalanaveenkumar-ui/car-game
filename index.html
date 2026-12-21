@@ -1317,6 +1317,57 @@ body.touch-mode #touch button:active{
   border:1px solid #ffdd4540;
 }
 
+#serverStatus{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:.4px;
+  color:#9fb0da;
+  text-align:left;
+  margin:-6px 0 12px;
+}
+
+#serverStatus::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  flex-shrink:0;
+  background:#7d88a8;
+}
+
+#serverStatus.online{
+  color:#8ff2c4;
+}
+
+#serverStatus.online::before{
+  background:#25dc9b;
+  box-shadow:0 0 10px #25dc9b;
+}
+
+#serverStatus.checking{
+  color:#ffdf8a;
+}
+
+#serverStatus.checking::before,
+#serverStatus.sleeping::before{
+  background:#ffc542;
+}
+
+#serverStatus.sleeping{
+  color:#ffcf7a;
+}
+
+#serverStatus.offline{
+  color:#ff9b8c;
+}
+
+#serverStatus.offline::before{
+  background:#ff6b5e;
+}
+
 #copyInvite{
   width:100%;
   margin:0 0 12px;
@@ -1653,9 +1704,11 @@ body.touch-mode .friendPlayer{
         placeholder="https://your-server.onrender.com"
         autocomplete="off" spellcheck="false">
 
+      <div id="serverStatus" class="serverStatus"></div>
+
       <div class="friendHint">
-        Deploy the <b>server/</b> folder on Render, then paste its URL here.
-        It is remembered on this device.
+        The official server is already filled in — just create a room.
+        Running your own copy of <b>server/</b>? Paste its URL here instead.
       </div>
 
       <button id="createRoom" class="primary">🏠 CREATE ROOM</button>
@@ -7615,10 +7668,10 @@ function updateSpeedLines(dt){
 // FRIEND ROOMS · SOCKET MULTIPLAYER
 // ==========================================================
 
-// Leave this empty to make players paste their server URL,
-// or set it to your Render address, e.g.
-// "https://aether-racers-server.onrender.com".
-const DEFAULT_SOCKET_SERVER="";
+// Official friend-room server (Render). Players can override it with
+// their own deployment, or by adding ?server= to the URL.
+const DEFAULT_SOCKET_SERVER=
+  "https://car-game-lsph.onrender.com";
 
 const NET_NAME_KEY="aetherRacers_friendName";
 const NET_SERVER_KEY="aetherRacers_friendServer";
@@ -7798,6 +7851,8 @@ function netConnect(){
       clearTimeout(timer);
 
       net.connected=true;
+
+      setServerStatus("online","Connected to the server");
 
       resolve();
 
@@ -8081,6 +8136,103 @@ function friendName(){
   return value;
 }
 
+function setServerStatus(state,text){
+
+  const box=$("serverStatus");
+
+  if(!box)return;
+
+  box.className="serverStatus"+(state?" "+state:"");
+  box.textContent=text||"";
+
+}
+
+let serverProbeTimer=0;
+
+function probeServer(){
+
+  const url=socketURL(
+    ($("friendServer").value||"").trim()||savedServer()
+  );
+
+  if(!url){
+
+    setServerStatus("offline","No server URL set");
+
+    return;
+
+  }
+
+  if(typeof fetch!=="function"){
+
+    setServerStatus("","");
+
+    return;
+
+  }
+
+  const health=url.replace(/^ws/,"http")+"/health";
+
+  const token=++serverProbeTimer;
+  const controller=
+    typeof AbortController==="function"
+      ?new AbortController()
+      :null;
+
+  let answered=false;
+
+  setServerStatus("checking","Checking server…");
+
+  const slow=setTimeout(()=>{
+
+    if(answered||token!==serverProbeTimer)return;
+
+    setServerStatus(
+      "sleeping",
+      "Waking the server — the first connect can take ~50s"
+    );
+
+  },6000);
+
+  const stop=()=>clearTimeout(slow);
+
+  fetch(health,{
+    method:"GET",
+    cache:"no-store",
+    signal:controller?controller.signal:undefined
+  })
+    .then(response=>response.json())
+    .then(data=>{
+
+      answered=true;
+      stop();
+
+      if(token!==serverProbeTimer)return;
+
+      setServerStatus(
+        data&&data.ok?"online":"offline",
+        data&&data.ok
+          ?"Server online · "+(data.rooms||0)+" open rooms"
+          :"Server answered unexpectedly"
+      );
+
+    })
+    .catch(()=>{
+
+      answered=true;
+      stop();
+
+      if(token!==serverProbeTimer)return;
+
+      setServerStatus(
+        "offline",
+        "Can\u2019t reach the server — check the URL"
+      );
+
+    });
+
+}
+
 function openFriends(){
 
   $("menu").style.display="none";
@@ -8095,6 +8247,8 @@ function openFriends(){
   }
 
   showFriendError("");
+
+  probeServer();
 
   if(net.room&&net.status==="lobby"){
 
@@ -8696,6 +8850,8 @@ $("createRoom").onclick=async()=>{
 
   }catch(error){
 
+    setServerStatus("offline","Can\u2019t reach the server");
+
     showFriendError(error.message||"Could not create a room.");
 
   }
@@ -8733,6 +8889,8 @@ $("joinRoom").onclick=()=>{
       }
 
     }catch(error){
+
+      setServerStatus("offline","Can\u2019t reach the server");
 
       showFriendError(error.message||"Could not join that room.");
 
@@ -8834,6 +8992,13 @@ $("quit").onclick=()=>{
   mainMenu();
 
 };
+
+$("friendServer").addEventListener("change",()=>{
+
+  saveServer($("friendServer").value.trim());
+  probeServer();
+
+});
 
 // Enter submits the name / code fields.
 [

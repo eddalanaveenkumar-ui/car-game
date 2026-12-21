@@ -31,9 +31,11 @@ Touch controls appear automatically on mobile devices.
 
 A socket-based multiplayer mode: create a private room, share the 4-character code, and race up to 7 friends. **A room cannot start until 2 racers are in it.**
 
-1. Deploy `server/` on Render (see [server/README.md](server/README.md)) — it is a plain WebSocket service with `ws` as its only dependency.
-2. In the game: **Main menu -> 🤝 FRIEND RACE**, paste your server URL (`https://your-app.onrender.com`), enter a name, then **CREATE ROOM**.
-3. Friends open the same game, pick **JOIN**, and type the room code. The URL and name are remembered per device.
+1. The game ships with the official server already wired in: **`https://car-game-lsph.onrender.com`** (set as `DEFAULT_SOCKET_SERVER` near the "FRIEND ROOMS" block in `index.html`). Nothing to configure.
+2. In the game: **Main menu -> 🤝 FRIEND RACE**, enter a name, then **CREATE ROOM**. A status pill above the field shows whether that server is awake (Render's free tier sleeps when idle — the first connect can take ~50 s).
+3. Friends open the same game, pick **JOIN**, and type the room code. Name and server are remembered per device.
+
+Running your own copy instead? Deploy `server/` on Render (see [server/README.md](server/README.md)) and paste its URL into the `SOCKET SERVER` field — or just change `DEFAULT_SOCKET_SERVER`.
 
 How a friend race works:
 
