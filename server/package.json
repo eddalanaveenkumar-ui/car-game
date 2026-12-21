@@ -1,0 +1,17 @@
+{
+  "name": "aether-racers-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Socket server for Aether Racers friend rooms (2-8 players)",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
