@@ -1,0 +1,6596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1,
+maximum-scale=1,user-scalable=no">
+
+<title>Aether Racers — Fantasy Grand Prix</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  overflow:hidden;
+  background:#84c8fa;
+  color:white;
+  font-family:Arial,sans-serif;
+  user-select:none;
+  touch-action:none;
+}
+
+canvas{
+  display:block;
+}
+
+button,select{
+  font:inherit;
+}
+
+button{
+  border:0;
+  border-radius:14px;
+  padding:15px 22px;
+  background:#7450eb;
+  color:white;
+  cursor:pointer;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+button:hover{
+  filter:brightness(1.17);
+}
+
+button:active{
+  transform:scale(.96);
+}
+
+#menu,#pauseMenu,#results{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(
+      ellipse at center,
+      #10132b22,
+      #100b32a8
+    );
+  z-index:20;
+  padding:18px;
+}
+
+#pauseMenu,#results{
+  display:none;
+}
+
+.panel{
+  width:min(460px,96vw);
+  max-height:94vh;
+  overflow:auto;
+  background:linear-gradient(
+    145deg,
+    #261e50ef,
+    #101933f2
+  );
+  padding:30px;
+  border:1px solid #ffffff38;
+  border-radius:27px;
+  text-align:center;
+  backdrop-filter:blur(14px);
+  box-shadow:0 35px 95px #110c4c80;
+}
+
+h1{
+  font-size:clamp(40px,6vw,72px);
+  font-weight:1000;
+  font-style:italic;
+  line-height:.92;
+  margin:12px 0;
+  letter-spacing:-3px;
+  color:#fff;
+  text-shadow:0 5px 0 #5534ab;
+}
+
+h1 span{
+  color:#ffdc54;
+  text-shadow:0 5px 0 #b65e26;
+}
+
+.eyebrow{
+  font-size:11px;
+  color:#7ceaff;
+  letter-spacing:4px;
+  margin:12px 0 20px;
+}
+
+.description{
+  color:#bfc9ed;
+  font-size:14px;
+  line-height:1.6;
+}
+
+.primary{
+  background:linear-gradient(
+    130deg,
+    #ffda34,
+    #ff802e
+  );
+  color:#2f1f1c;
+  width:100%;
+  box-shadow:0 8px 24px #ff9a3450;
+  margin-top:17px;
+}
+
+select{
+  width:100%;
+  background:#ffffff10;
+  border:1px solid #ffffff30;
+  color:white;
+  padding:13px;
+  font-weight:bold;
+  border-radius:12px;
+  outline:none;
+}
+
+option{
+  color:#1c1833;
+}
+
+.small{
+  font-size:11px;
+  letter-spacing:2px;
+  color:#a8b8e2;
+  margin:16px 0 9px;
+}
+
+#carColors{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-bottom:19px;
+}
+
+.color{
+  width:32px;
+  height:32px;
+  padding:0;
+  border-radius:50%;
+  border:3px solid transparent;
+}
+
+.color.selected{
+  border-color:white;
+  transform:scale(1.2);
+}
+
+#hud{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  display:none;
+  z-index:5;
+}
+
+.glass{
+  background:#101633c9;
+  border:1px solid #ffffff2d;
+  border-radius:18px;
+  padding:15px;
+  backdrop-filter:blur(7px);
+}
+
+#raceInfo{
+  position:absolute;
+  top:20px;
+  left:20px;
+  min-width:154px;
+}
+
+#position{
+  font-size:45px;
+  font-weight:1000;
+  font-style:italic;
+  color:#ffdd50;
+}
+
+#lap{
+  font-weight:900;
+  font-size:16px;
+}
+
+#timer{
+  color:#a7d9ff;
+  font-size:15px;
+  margin-top:8px;
+  font-variant-numeric:tabular-nums;
+}
+
+#leaderboard{
+  position:absolute;
+  top:20px;
+  right:20px;
+  width:184px;
+}
+
+.leader{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:7px 0;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.dot{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  flex-shrink:0;
+}
+
+.me{
+  color:#ffe05c;
+}
+
+#speedPanel{
+  position:absolute;
+  bottom:25px;
+  right:25px;
+  width:210px;
+}
+
+#speed{
+  font-size:58px;
+  line-height:1;
+  font-weight:1000;
+  font-style:italic;
+}
+
+#unit{
+  font-size:11px;
+  letter-spacing:3px;
+  color:#addcff;
+}
+
+#nitroTrack{
+  height:12px;
+  border-radius:9px;
+  background:#ffffff20;
+  overflow:hidden;
+  margin-top:8px;
+}
+
+#nitro{
+  height:100%;
+  width:100%;
+  background:linear-gradient(
+    90deg,
+    #734bff,
+    #33edff
+  );
+  box-shadow:0 0 15px #36eeff;
+}
+
+#map{
+  position:absolute;
+  bottom:20px;
+  left:20px;
+  width:185px;
+  height:185px;
+  border-radius:50%;
+  background:#111632bc;
+  border:2px solid #ffffff35;
+}
+
+#countdown{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  font-weight:1000;
+  font-style:italic;
+  font-size:clamp(72px,14vw,170px);
+  color:#ffdc46;
+  text-shadow:
+    0 7px 0 #bd5e19,
+    0 16px 44px #160d44;
+}
+
+#zone{
+  position:absolute;
+  top:15%;
+  left:50%;
+  transform:translateX(-50%);
+  text-align:center;
+  font-size:clamp(12px,1.5vw,22px);
+  font-style:italic;
+  font-weight:900;
+  letter-spacing:4px;
+  color:#fff0ab;
+  text-shadow:0 3px 12px #281e61;
+}
+
+#effect{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(
+    ellipse at center,
+    transparent 50%,
+    #24dfff55
+  );
+  opacity:0;
+  z-index:3;
+}
+
+#message{
+  position:absolute;
+  bottom:22%;
+  left:50%;
+  transform:translateX(-50%);
+  color:#5ef5ff;
+  font-weight:1000;
+  font-size:23px;
+  font-style:italic;
+  text-shadow:0 3px 9px #15234a;
+  white-space:nowrap;
+}
+
+#help{
+  position:absolute;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:12px;
+  color:#ffffff;
+  background:#11163390;
+  border-radius:20px;
+  padding:12px 19px;
+  white-space:nowrap;
+}
+
+#topButtons{
+  display:flex;
+  gap:8px;
+  position:absolute;
+  top:18px;
+  left:50%;
+  transform:translateX(-50%);
+  pointer-events:auto;
+}
+
+#topButtons button{
+  background:#111a39ae;
+  padding:11px 16px;
+}
+
+#touch{
+  position:fixed;
+  bottom:16px;
+  left:15px;
+  right:15px;
+  display:none;
+  align-items:flex-end;
+  justify-content:space-between;
+  z-index:10;
+  pointer-events:none;
+}
+
+.touchRow{
+  display:flex;
+  gap:9px;
+}
+
+#touch button{
+  pointer-events:auto;
+  width:66px;
+  height:66px;
+  border-radius:50%;
+  padding:0;
+  font-size:22px;
+  border:2px solid #ffffff50;
+  background:#1a1c48c9;
+  touch-action:none;
+}
+
+#touch .gas{
+  background:#28ad68de;
+}
+
+#touch .brake{
+  background:#e34b45de;
+}
+
+#touch .boost{
+  background:#198ff5df;
+  font-size:11px;
+}
+
+#touch .drift{
+  background:#a94acbdf;
+  font-size:11px;
+}
+
+#resultList{
+  text-align:left;
+  font-size:14px;
+}
+
+.resultRow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px;
+  background:#ffffff09;
+  border-radius:9px;
+  margin:6px 0;
+}
+
+.secondary{
+  margin-top:10px;
+  width:100%;
+  background:#ffffff14;
+}
+
+#best{
+  color:#ffe080;
+  font-size:13px;
+  margin-top:16px;
+}
+
+@media(max-width:800px){
+  #raceInfo{
+    padding:10px;
+    min-width:105px;
+    top:9px;
+    left:9px;
+  }
+
+  #position{
+    font-size:30px;
+  }
+
+  #lap,#timer{
+    font-size:12px;
+  }
+
+  #leaderboard{
+    width:120px;
+    padding:8px;
+    top:9px;
+    right:9px;
+  }
+
+  .leader{
+    font-size:11px;
+    margin:5px 0;
+    gap:5px;
+  }
+
+  #speedPanel{
+    width:130px;
+    padding:10px;
+    right:12px;
+    bottom:137px;
+  }
+
+  #speed{
+    font-size:35px;
+  }
+
+  #map{
+    width:110px;
+    height:110px;
+    left:12px;
+    bottom:105px;
+  }
+
+  #help{
+    display:none;
+  }
+
+  #touch button{
+    width:53px;
+    height:53px;
+  }
+
+  #zone{
+    top:28%;
+    font-size:12px;
+    letter-spacing:2px;
+  }
+
+  #topButtons button{
+    padding:8px 12px;
+  }
+
+  #message{
+    bottom:32%;
+    font-size:16px;
+  }
+}
+
+/* ==========================================
+   CHAMPIONSHIP INTERFACE
+========================================== */
+
+#menu .panel{
+  width:min(590px,96vw);
+  max-height:94dvh;
+  scrollbar-width:thin;
+  scrollbar-color:#7557cb #151831;
+  touch-action:pan-y;
+}
+
+.panel{
+  touch-action:pan-y;
+}
+
+#menu h1{
+  font-size:clamp(36px,6vw,60px);
+}
+
+#worldCard{
+  position:relative;
+  overflow:hidden;
+  margin:18px 0;
+  border-radius:19px;
+  padding:18px;
+  border:1px solid #ffffff35;
+  background:linear-gradient(
+    135deg,#306fc3,#6731a2
+  );
+  box-shadow:0 10px 28px #0003;
+}
+
+#worldIcon{
+  font-size:40px;
+  margin-bottom:5px;
+}
+
+#worldName{
+  font-size:21px;
+  font-weight:1000;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+#circuitName{
+  color:#ffdf72;
+  font-size:18px;
+  font-weight:900;
+  margin-top:7px;
+}
+
+#levelDetails{
+  font-size:12px;
+  color:#ffffffda;
+  margin-top:9px;
+  line-height:1.7;
+}
+
+#levelPreview{
+  display:block;
+  width:130px;
+  height:105px;
+  margin:8px auto;
+  border-radius:16px;
+  background:#10142b55;
+}
+
+#campaignStats{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:16px;
+  font-size:13px;
+  font-weight:bold;
+  color:#ffe189;
+}
+
+#progressTrack{
+  height:9px;
+  background:#ffffff17;
+  border-radius:10px;
+  overflow:hidden;
+  margin:10px 0 16px;
+}
+
+#progressFill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(
+    90deg,#7443ff,#34e9ff,#ffdd54
+  );
+  transition:width .4s;
+}
+
+#worldNavigation{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+#worldNavigation button{
+  width:44px;
+  height:40px;
+  padding:0;
+  background:#ffffff15;
+  font-size:19px;
+}
+
+#worldPage{
+  flex:1;
+  font-size:13px;
+  font-weight:900;
+  color:#b7daff;
+  letter-spacing:1px;
+}
+
+#levelGrid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+}
+
+.levelButton{
+  min-width:0;
+  padding:12px 3px;
+  border-radius:13px;
+  background:linear-gradient(
+    145deg,#49368b,#30225e
+  );
+  border:2px solid #ffffff15;
+  font-size:19px;
+  position:relative;
+}
+
+.levelButton.selected{
+  border-color:#ffda4a;
+  background:linear-gradient(
+    145deg,#80561f,#bd7328
+  );
+  box-shadow:0 0 18px #ffce3840;
+}
+
+.levelButton.completed{
+  background:linear-gradient(
+    145deg,#248669,#16594d
+  );
+}
+
+.levelButton.completed.selected{
+  border-color:#ffda4a;
+}
+
+.levelButton.locked{
+  opacity:.43;
+  cursor:not-allowed;
+  background:#222744;
+}
+
+.levelButton .stars{
+  display:block;
+  font-size:11px;
+  margin-top:6px;
+  color:#ffdc51;
+  letter-spacing:0;
+  white-space:nowrap;
+}
+
+#qualification{
+  color:#82f7d2;
+  font-size:13px;
+  line-height:1.5;
+  margin-top:12px;
+}
+
+#levelHud{
+  color:#7befff;
+  font-size:11px;
+  font-weight:900;
+  margin-bottom:7px;
+  letter-spacing:1px;
+}
+
+#resultStars{
+  font-size:42px;
+  color:#ffda43;
+  letter-spacing:5px;
+  text-shadow:0 0 20px #ffac4555;
+  margin:12px 0;
+}
+
+#unlockMessage{
+  color:#72f6c8;
+  font-weight:900;
+  font-size:15px;
+  margin:12px 0;
+  line-height:1.5;
+}
+
+#nextLevel{
+  display:none;
+  background:linear-gradient(
+    135deg,#25dc9b,#159a69
+  );
+  color:white;
+}
+
+#resetProgress{
+  background:transparent;
+  border:1px solid #ffffff20;
+  color:#d3c4ef;
+  font-size:11px;
+  padding:10px 14px;
+  margin-top:16px;
+}
+
+#results .panel{
+  max-height:94dvh;
+}
+
+#resultTitle{
+  font-size:clamp(32px,6vw,54px);
+}
+
+#results .resultRow{
+  padding:8px;
+}
+
+@media(max-width:600px){
+
+  .panel{
+    padding:18px;
+  }
+
+  #worldCard{
+    padding:12px;
+  }
+
+  #worldName{
+    font-size:17px;
+  }
+
+  #circuitName{
+    font-size:16px;
+  }
+
+  .levelButton{
+    font-size:16px;
+    padding:10px 2px;
+  }
+
+  #levelGrid{
+    gap:5px;
+  }
+
+  #campaignStats{
+    font-size:11px;
+  }
+
+  #levelHud{
+    font-size:9px;
+  }
+
+  #levelPreview{
+    height:85px;
+    width:110px;
+  }
+}
+
+@media(max-height:600px){
+
+  #menu .panel{
+    max-height:96dvh;
+  }
+
+  #worldIcon{
+    font-size:25px;
+  }
+
+  #menu h1{
+    font-size:36px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="menu">
+  <div class="panel">
+
+    <div class="eyebrow">
+      THE 10 FANTASY KINGDOMS
+    </div>
+
+    <h1>
+      AETHER<br>
+      <span>RACERS</span>
+    </h1>
+
+    <div class="description">
+      Fantasy World Championship<br>
+      20 Circuits · 10 Worlds · 7 AI Rivals
+    </div>
+
+    <div id="campaignStats">
+      <span id="progressText">
+        0 / 20 COMPLETED
+      </span>
+
+      <span id="totalStars">
+        ⭐ 0 / 60
+      </span>
+    </div>
+
+    <div id="progressTrack">
+      <div id="progressFill"></div>
+    </div>
+
+    <div id="worldCard">
+
+      <div id="worldIcon">🏰</div>
+
+      <div id="worldName">
+        SKY KINGDOM
+      </div>
+
+      <div id="circuitName">
+        Level 1 — Cloudside Circuit
+      </div>
+
+      <canvas
+        id="levelPreview"
+        width="260"
+        height="210">
+      </canvas>
+
+      <div id="levelDetails"></div>
+
+    </div>
+
+    <div id="worldNavigation">
+
+      <button id="previousWorld">◀</button>
+
+      <div id="worldPage">
+        WORLD 1 / 10
+      </div>
+
+      <button id="nextWorld">▶</button>
+
+    </div>
+
+    <div id="levelGrid"></div>
+
+    <div id="qualification"></div>
+
+    <div class="small">
+      CHOOSE YOUR CAR
+    </div>
+
+    <div id="carColors"></div>
+
+    <button class="primary" id="start">
+      ▶ START LEVEL 1
+    </button>
+
+    <div id="best"></div>
+
+    <div class="small">
+      OFFLINE SINGLE-PLAYER · AUTO SAVE
+    </div>
+
+    <button id="resetProgress">
+      RESET CHAMPIONSHIP
+    </button>
+
+  </div>
+</div>
+
+<div id="effect"></div>
+
+<div id="hud">
+
+  <div class="glass" id="raceInfo">
+    <div id="levelHud">LEVEL 1 / 20</div>
+    <div id="position">1 / 8</div>
+    <div id="lap">LAP 1 / 3</div>
+    <div id="timer">00:00.00</div>
+    <div id="coinHud" style="color:#ffdf54;font-weight:900;margin-top:8px">
+      🪙 0
+    </div>
+  </div>
+
+  <div id="leaderboard" class="glass"></div>
+
+  <div id="speedPanel" class="glass">
+    <div id="speed">0</div>
+    <div id="unit">KM/H</div>
+
+    <div class="small">✦ MAGIC NITRO</div>
+
+    <div id="nitroTrack">
+      <div id="nitro"></div>
+    </div>
+  </div>
+
+  <canvas id="map" width="240" height="240"></canvas>
+
+  <div id="topButtons">
+    <button id="pauseButton">Ⅱ</button>
+    <button id="soundButton">♫</button>
+    <button id="fullButton">⛶</button>
+  </div>
+
+  <div id="countdown"></div>
+
+  <div id="zone"></div>
+  <div id="message"></div>
+
+  <div id="help">
+    WASD · SHIFT NITRO · SPACE DRIFT · P PAUSE
+  </div>
+
+</div>
+
+<div id="touch">
+
+  <div class="touchRow">
+    <button data-key="left">◀</button>
+    <button data-key="right">▶</button>
+  </div>
+
+  <div>
+
+    <div class="touchRow" style="margin-bottom:8px">
+      <button class="drift" data-key="drift">DRIFT</button>
+      <button class="boost" data-key="boost">NITRO</button>
+    </div>
+
+    <div class="touchRow">
+      <button class="brake" data-key="down">▼</button>
+      <button class="gas" data-key="up">▲</button>
+    </div>
+
+  </div>
+
+</div>
+
+<div id="pauseMenu">
+  <div class="panel">
+    <h1>PAUSED</h1>
+
+    <button id="resume" class="primary">RESUME</button>
+    <button id="restart" class="secondary">RESTART RACE</button>
+    <button id="quit" class="secondary">MAIN MENU</button>
+  </div>
+</div>
+
+<div id="results">
+  <div class="panel">
+
+    <div class="eyebrow" id="resultCircuit">
+      CHAMPIONSHIP RESULTS
+    </div>
+
+    <h1 id="resultTitle">
+      FINISH!
+    </h1>
+
+    <div id="resultStars"></div>
+
+    <div id="unlockMessage"></div>
+
+    <div id="resultList"></div>
+
+    <button id="nextLevel" class="primary">
+      NEXT LEVEL ➜
+    </button>
+
+    <button id="again" class="secondary">
+      RACE AGAIN
+    </button>
+
+    <button id="home" class="secondary">
+      LEVEL SELECTION
+    </button>
+
+  </div>
+</div>
+
+<script src="./three.min.js"></script>
+
+<script>
+
+if(typeof THREE==="undefined"){
+  document.body.innerHTML=
+    '<div style="padding:40px;background:#171731;height:100vh">'+
+    '<h2>Three.js library not found</h2>'+
+    '<p>Please save three.min.js beside index.html.</p>'+
+    '</div>';
+
+  throw new Error("Missing local Three.js library");
+}
+
+// ==========================================================
+// GAME ENGINE
+// ==========================================================
+
+const $=id=>document.getElementById(id);
+
+const PI=Math.PI;
+const TAU=PI*2;
+
+const sin=Math.sin;
+const cos=Math.cos;
+
+const V=(x=0,y=0,z=0)=>
+  new THREE.Vector3(x,y,z);
+
+const clamp=(v,min,max)=>
+  Math.max(min,Math.min(max,v));
+
+const mix=(a,b,t)=>a+(b-a)*t;
+
+let seed=74628;
+
+function random(a=0,b=1){
+  seed=(seed*1664525+1013904223)>>>0;
+
+  return a+(b-a)*(seed/4294967296);
+}
+
+const scene=new THREE.Scene();
+
+const camera=new THREE.PerspectiveCamera(
+  61,
+  innerWidth/innerHeight,
+  .1,
+  900
+);
+
+const renderer=new THREE.WebGLRenderer({
+  antialias:true,
+  powerPreference:"high-performance"
+});
+
+renderer.setSize(innerWidth,innerHeight);
+
+renderer.setPixelRatio(
+  Math.min(devicePixelRatio,1.5)
+);
+
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+renderer.toneMapping=
+  THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure=1.12;
+
+document.body.prepend(renderer.domElement);
+
+// ==========================================================
+// FANTASY SKY
+// ==========================================================
+
+scene.fog=new THREE.Fog(
+  0xe0c9f6,95,390
+);
+
+const sky=new THREE.Mesh(
+  new THREE.SphereGeometry(700,32,20),
+
+  new THREE.ShaderMaterial({
+    uniforms:{
+
+      skyTop:{
+        value:new THREE.Color(0x398aff)
+      },
+
+      skyHorizon:{
+        value:new THREE.Color(0xffbdce)
+      },
+
+      skyBottom:{
+        value:new THREE.Color(0x9165e8)
+      },
+
+      sunColor:{
+        value:new THREE.Color(0xffdc89)
+      },
+
+      nightAmount:{
+        value:0
+      }
+
+    },
+
+    side:THREE.BackSide,
+    depthWrite:false,
+
+    vertexShader:`
+      varying vec3 v;
+
+      void main(){
+        v=position;
+
+        gl_Position=
+          projectionMatrix*
+          modelViewMatrix*
+          vec4(position,1.0);
+      }
+    `,
+
+    fragmentShader:`
+
+      uniform vec3 skyTop;
+      uniform vec3 skyHorizon;
+      uniform vec3 skyBottom;
+      uniform vec3 sunColor;
+
+      uniform float nightAmount;
+
+      varying vec3 v;
+
+      void main(){
+        vec3 d=normalize(v);
+
+        vec3 top=skyTop;
+        vec3 horizon=skyHorizon;
+        vec3 bottom=skyBottom;
+
+        vec3 c=mix(
+          horizon,
+          top,
+          smoothstep(-.05,.7,d.y)
+        );
+
+        c=mix(
+          c,
+          bottom,
+          smoothstep(0.0,.65,-d.y)
+        );
+
+        float sun=pow(
+          max(
+            0.0,
+            dot(
+              d,
+              normalize(vec3(-.6,.36,-.65))
+            )
+          ),
+          82.0
+        );
+
+        c+=sunColor*sun*2.0;
+
+        vec2 starUV=vec2(
+          atan(d.z,d.x),
+          asin(clamp(d.y,-1.0,1.0))
+        )*170.0;
+
+        vec2 starCell=floor(starUV);
+
+        float starNoise=fract(
+          sin(
+            dot(
+              starCell,
+              vec2(127.1,311.7)
+            )
+          )*43758.5453
+        );
+
+        float starShape=
+          1.0-smoothstep(
+            .01,.13,
+            length(fract(starUV)-.5)
+          );
+
+        float stars=
+          step(.979,starNoise)*
+          starShape*
+          smoothstep(-.1,.35,d.y);
+
+        c+=vec3(.85,.9,1.0)*
+          stars*nightAmount*2.5;
+
+        gl_FragColor=vec4(c,1.0);
+
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `
+  })
+);
+
+scene.add(sky);
+
+scene.add(
+  new THREE.HemisphereLight(
+    0xffefdc,
+    0x8c72c5,
+    1.92
+  )
+);
+
+const sunLight=new THREE.DirectionalLight(
+  0xffdfad,2.85
+);
+
+sunLight.position.set(-60,95,45);
+
+scene.add(sunLight);
+
+const rimLight=new THREE.DirectionalLight(
+  0x73d8ff,1.25
+);
+
+rimLight.position.set(70,35,-90);
+
+scene.add(rimLight);
+
+// ==========================================================
+// REUSABLE GEOMETRY
+// ==========================================================
+
+const cube=new THREE.BoxGeometry(1,1,1);
+
+const gemGeo=new THREE.OctahedronGeometry(1);
+
+const rockGeo=new THREE.IcosahedronGeometry(1,0);
+
+const roundGeo=new THREE.IcosahedronGeometry(1,1);
+
+const coneGeo=new THREE.ConeGeometry(1,1,8);
+
+const cylinderGeo=new THREE.CylinderGeometry(
+  1,1,1,10
+);
+
+const roofGeo=new THREE.ConeGeometry(1,1,6);
+
+const cache=new Map();
+
+function mat(color,emission=0){
+  const key=color+"_"+emission;
+
+  if(!cache.has(key)){
+    cache.set(
+      key,
+      new THREE.MeshStandardMaterial({
+        color,
+        roughness:.72,
+        metalness:.035,
+        emissive:color,
+        emissiveIntensity:emission,
+        flatShading:true
+      })
+    );
+  }
+
+  return cache.get(key);
+}
+
+function group(parent=scene){
+  const g=new THREE.Group();
+
+  parent.add(g);
+
+  return g;
+}
+
+function mesh(
+  parent,geo,color,
+  x,y,z,
+  sx=1,sy=1,sz=1
+){
+  const obj=new THREE.Mesh(
+    geo,
+    color?.isMaterial?color:mat(color)
+  );
+
+  obj.position.set(x,y,z);
+
+  obj.scale.set(sx,sy,sz);
+
+  parent.add(obj);
+
+  return obj;
+}
+
+function box(parent,color,x,y,z,w,h,d){
+  return mesh(
+    parent,cube,color,x,y,z,w,h,d
+  );
+}
+
+// ==========================================================
+// MAGIC GLOW TEXTURE
+// ==========================================================
+
+const glowCanvas=document.createElement("canvas");
+
+glowCanvas.width=128;
+glowCanvas.height=128;
+
+const glowContext=glowCanvas.getContext("2d");
+
+const gradient=glowContext.createRadialGradient(
+  64,64,0,64,64,64
+);
+
+gradient.addColorStop(0,"rgba(255,255,255,1)");
+gradient.addColorStop(.25,"rgba(255,255,255,.48)");
+gradient.addColorStop(.65,"rgba(255,255,255,.08)");
+gradient.addColorStop(1,"rgba(255,255,255,0)");
+
+glowContext.fillStyle=gradient;
+
+glowContext.fillRect(0,0,128,128);
+
+const glowMap=new THREE.CanvasTexture(glowCanvas);
+
+function glow(parent,color,size,x,y,z){
+  const sprite=new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map:glowMap,
+      color,
+      transparent:true,
+      depthWrite:false,
+      blending:THREE.AdditiveBlending
+    })
+  );
+
+  sprite.position.set(x,y,z);
+  sprite.scale.set(size,size,1);
+
+  parent.add(sprite);
+
+  return sprite;
+}
+
+// ==========================================================
+// AETHER RACERS — 20 LEVEL CHAMPIONSHIP
+// ==========================================================
+
+const TOTAL_LEVELS=20;
+
+const SAVE_KEY="aether-championship-v3";
+
+const worlds=[
+
+  {
+    name:"Sky Kingdom",
+    icon:"🏰",
+    difficulty:"Beginner",
+
+    sky:0x398aff,
+    horizon:0xffbdce,
+    bottom:0x9165e8,
+
+    fog:0xdacdf8,
+    grass:0x70c86d,
+    road:0x44476a,
+    rock:0x78679a,
+    crystal:0x66ffff,
+    tree:0x67d65f,
+    roof:0x7847ca,
+    accent:0xffce50,
+
+    circuits:[
+      "Cloudside Circuit",
+      "Rainbow Bridge",
+      "Windmill Valley",
+      "Golden Clouds",
+      "Sky Castle GP"
+    ]
+  },
+
+  {
+    name:"Enchanted Forest",
+    icon:"🌳",
+    difficulty:"Easy",
+
+    sky:0x1c867e,
+    horizon:0x9bffbc,
+    bottom:0x31765d,
+
+    fog:0xb2ebcb,
+    grass:0x37a84c,
+    road:0x384e45,
+    rock:0x52624a,
+    crystal:0x72ff9c,
+    tree:0x20dd75,
+    roof:0x246941,
+    accent:0xf2ff75,
+
+    circuits:[
+      "Fairy Meadow",
+      "Mushroom Grove",
+      "Emerald River",
+      "Ancient Tree Pass",
+      "Forest Guardian GP"
+    ]
+  },
+
+  {
+    name:"Crystal Realm",
+    icon:"💎",
+    difficulty:"Moderate",
+
+    sky:0x6029c3,
+    horizon:0xff9fe5,
+    bottom:0x481c87,
+
+    fog:0xe6befb,
+    grass:0xb981dd,
+    road:0x493d77,
+    rock:0x7351ab,
+    crystal:0xff63f1,
+    tree:0xcf77ff,
+    roof:0x7733c4,
+    accent:0x76fdff,
+
+    circuits:[
+      "Crystal Beach",
+      "Sapphire Valley",
+      "Diamond Rush",
+      "Prism Canyon",
+      "Crystal Palace GP"
+    ]
+  },
+
+  {
+    name:"Frozen Kingdom",
+    icon:"❄️",
+    difficulty:"Intermediate",
+
+    sky:0x4c9bdd,
+    horizon:0xdcfaff,
+    bottom:0x6195b9,
+
+    fog:0xd8f3ff,
+    grass:0xe0f8ff,
+    road:0x708ba8,
+    rock:0x97bbd6,
+    crystal:0x59eaff,
+    tree:0xa1eaff,
+    roof:0x408ecb,
+    accent:0xffffff,
+
+    circuits:[
+      "Snowfall Pass",
+      "Glacier Ridge",
+      "Frostbite Valley",
+      "Blizzard Summit",
+      "Ice Emperor GP"
+    ]
+  },
+
+  {
+    name:"Desert Empire",
+    icon:"🏜️",
+    difficulty:"Challenging",
+
+    sky:0xe88435,
+    horizon:0xffe9a6,
+    bottom:0xc17a43,
+
+    fog:0xf6c580,
+    grass:0xe5b454,
+    road:0x755344,
+    rock:0xad7142,
+    crystal:0xffdd49,
+    tree:0x5ba64b,
+    roof:0xc89039,
+    accent:0xffe372,
+
+    circuits:[
+      "Sunstone Dunes",
+      "Ancient Oasis",
+      "Pyramid Sprint",
+      "Sandstorm Canyon",
+      "Pharaoh's Crown"
+    ]
+  },
+
+  {
+    name:"Volcano Kingdom",
+    icon:"🌋",
+    difficulty:"Hard",
+
+    sky:0x550d29,
+    horizon:0xff521d,
+    bottom:0x8e180e,
+
+    fog:0xad4939,
+    grass:0x4c2929,
+    road:0x29232b,
+    rock:0x44252e,
+    crystal:0xff410d,
+    tree:0xff6321,
+    roof:0x7a151b,
+    accent:0xffc31c,
+
+    circuits:[
+      "Ember Road",
+      "Magma River",
+      "Burning Fortress",
+      "Inferno Circuit",
+      "Volcano King GP"
+    ]
+  },
+
+  {
+    name:"Shadow Realm",
+    icon:"👻",
+    difficulty:"Very Hard",
+
+    sky:0x10092e,
+    horizon:0x743cac,
+    bottom:0x210c39,
+
+    fog:0x574273,
+    grass:0x392f56,
+    road:0x242139,
+    rock:0x352345,
+    crystal:0xb862ff,
+    tree:0x8d43d4,
+    roof:0x281742,
+    accent:0xeb79ff,
+
+    circuits:[
+      "Haunted Hollow",
+      "Ghostwood Pass",
+      "Midnight Castle",
+      "Phantom Canyon",
+      "Shadow Lord GP"
+    ]
+  },
+
+  {
+    name:"Ocean Kingdom",
+    icon:"🌊",
+    difficulty:"Expert",
+
+    sky:0x054381,
+    horizon:0x4eeadb,
+    bottom:0x06265d,
+
+    fog:0x6acbd5,
+    grass:0x269e98,
+    road:0x28536d,
+    rock:0x315f7b,
+    crystal:0x44ffdf,
+    tree:0xff7597,
+    roof:0x167ea6,
+    accent:0x61fff4,
+
+    circuits:[
+      "Coral Highway",
+      "Mermaid Lagoon",
+      "Atlantis Gate",
+      "Leviathan Ring",
+      "Ocean Emperor GP"
+    ]
+  },
+
+  {
+    name:"Dragon Empire",
+    icon:"🐉",
+    difficulty:"Master",
+
+    sky:0x572043,
+    horizon:0xff9b4a,
+    bottom:0x81243c,
+
+    fog:0xbb7777,
+    grass:0x8c3842,
+    road:0x41303c,
+    rock:0x693c52,
+    crystal:0xff582b,
+    tree:0xff973f,
+    roof:0xa32136,
+    accent:0xffdc48,
+
+    circuits:[
+      "Dragon Valley",
+      "Thunder Peak",
+      "Wyvern Crossing",
+      "Dragonstorm Pass",
+      "Dragon Emperor GP"
+    ]
+  },
+
+  {
+    name:"Celestial Realm",
+    icon:"🌌",
+    difficulty:"Legendary",
+
+    sky:0x070727,
+    horizon:0x7034c3,
+    bottom:0x160e43,
+
+    fog:0x57448f,
+    grass:0x514887,
+    road:0x222548,
+    rock:0x463376,
+    crystal:0x4bffff,
+    tree:0xd85aff,
+    roof:0x6932cf,
+    accent:0xffda61,
+
+    circuits:[
+      "Starlight Circuit",
+      "Galaxy Highway",
+      "Nebula Infinity",
+      "Eternal Skyway",
+      "Aether Championship"
+    ]
+  }
+
+];
+
+// ==========================================================
+// SAVE SYSTEM
+// ==========================================================
+
+function loadChampionship(){
+
+  try{
+
+    const data=JSON.parse(
+      localStorage.getItem(SAVE_KEY)
+    );
+
+    if(
+      data&&
+      Array.isArray(data.stars)
+    ){
+
+      return{
+
+        unlocked:clamp(
+          Math.floor(Number(data.unlocked)||1),
+          1,TOTAL_LEVELS
+        ),
+
+        stars:Array.from(
+          {length:TOTAL_LEVELS},
+          (_,i)=>clamp(
+            Math.floor(Number(data.stars[i])||0),
+            0,3
+          )
+        )
+
+      };
+
+    }
+
+  }catch(error){}
+
+  return{
+    unlocked:1,
+    stars:Array(TOTAL_LEVELS).fill(0)
+  };
+
+}
+
+let campaign=loadChampionship();
+
+function saveChampionship(){
+
+  try{
+
+    localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify(campaign)
+    );
+
+  }catch(error){}
+
+}
+
+// ==========================================================
+// LEVEL CONFIGURATION
+// ==========================================================
+
+function getLevelConfig(number){
+
+  number=clamp(number,1,TOTAL_LEVELS);
+
+  const worldIndex=Math.floor((number-1)/2);
+
+  const circuitIndex=(number-1)%2;
+
+  const world=worlds[worldIndex];
+
+  const progress=(number-1)/(TOTAL_LEVELS-1);
+
+  return {
+    number,
+    world,
+    worldIndex,
+    circuitIndex,
+    name:world.circuits[circuitIndex],
+    progress,
+    isBoss:number%2===0,
+
+    laps:number<=6?2:3,
+
+    // Faster, more competitive rivals.
+    aiMultiplier:1.01+progress*.13,
+    aiSkill:1.12+progress*.30,
+    aiBoost:1.15+progress*.55,
+
+    padCount:12-Math.floor(progress*4),
+
+    qualify:
+      number<=6?5:
+      number<=12?4:
+      number<=18?3:
+      number===19?2:1,
+
+    // Medium-sized circuits with more technical bends.
+    radius:155+progress*18,
+    turns:5+Math.floor(progress*2),
+    complexity:1,
+    cornerForce:.85+progress*.35,
+
+    seed:74628+number*91873
+  };
+
+}
+
+// ==========================================================
+// CURRENT LEVEL
+// ==========================================================
+
+const requestedLevel=Number(
+  new URLSearchParams(location.search)
+    .get("level")
+);
+
+let currentLevel=clamp(
+  Number.isInteger(requestedLevel)&&requestedLevel>0
+    ?requestedLevel
+    :campaign.unlocked,
+  1,
+  campaign.unlocked
+);
+
+const LEVEL=getLevelConfig(currentLevel);
+
+const WORLD=LEVEL.world;
+
+// ==========================================================
+// APPLY WORLD ATMOSPHERE
+// ==========================================================
+
+sky.material.uniforms.skyTop.value
+  .set(WORLD.sky);
+
+sky.material.uniforms.skyHorizon.value
+  .set(WORLD.horizon);
+
+sky.material.uniforms.skyBottom.value
+  .set(WORLD.bottom);
+
+sky.material.uniforms.sunColor.value
+  .set(WORLD.accent);
+
+const darkWorld=
+  LEVEL.worldIndex===6||
+  LEVEL.worldIndex===9;
+
+sky.material.uniforms.nightAmount.value=
+  darkWorld?1:
+  LEVEL.worldIndex===8?.4:0;
+
+scene.fog.color.set(WORLD.fog);
+
+scene.fog.near=
+  LEVEL.worldIndex===6?75:100;
+
+scene.fog.far=
+  LEVEL.worldIndex===6?290:
+  LEVEL.worldIndex===9?460:390;
+
+sunLight.color.set(
+  darkWorld?0xc6c5ff:
+  LEVEL.worldIndex===5?0xffb17b:
+  0xffefdf
+);
+
+sunLight.intensity=
+  darkWorld?1.65:2.85;
+
+rimLight.color.set(WORLD.crystal);
+
+rimLight.intensity=
+  darkWorld?1.75:1.25;
+
+renderer.toneMappingExposure=
+  darkWorld?1.03:1.12;
+
+let selectedLevel=currentLevel;
+
+let displayedWorld=LEVEL.worldIndex;
+
+// Use a repeatable scenery layout.
+
+seed=LEVEL.seed;
+
+// ==========================================================
+// UNIQUE CIRCUIT GENERATOR
+// ==========================================================
+
+function generateCircuit(config){
+
+  const points=[];
+
+  const n=config.number;
+
+  const count=48;
+
+  const phase=n*1.6180339;
+
+  const shape=config.circuitIndex;
+
+  const radius=config.radius;
+
+  const complexity=config.complexity;
+
+  // Five different base circuit styles per world.
+
+  const stretchX=[
+    1.12,1.05,1.18,1.01,1.12
+  ][shape];
+
+  const stretchZ=[
+    .94,1.13,.91,1.08,1.03
+  ][shape];
+
+  for(let i=0;i<count;i++){
+
+    const a=i/count*TAU;
+
+    let variation=0;
+
+    switch(shape){
+
+      // Long sweeping bends.
+
+      case 0:
+
+        variation=
+          .115*sin(3*a+phase)+
+          .042*cos(4*a-phase*.3);
+
+        break;
+
+      // Clover-like layout.
+
+      case 1:
+
+        variation=
+          .105*cos(4*a+phase)+
+          .058*sin(2*a-phase);
+
+        break;
+
+      // Long straights and tighter turns.
+
+      case 2:
+
+        variation=
+          .105*sin(2*a+phase)+
+          .078*cos(5*a+phase*.5);
+
+        break;
+
+      // Technical multi-corner circuit.
+
+      case 3:
+
+        variation=
+          .08*sin(4*a-phase)+
+          .065*cos(6*a+phase);
+
+        break;
+
+      // World championship circuit.
+
+      case 4:
+
+        variation=
+          .105*cos(3*a+phase)+
+          .065*sin(5*a-phase)+
+          .028*cos(7*a+phase);
+
+        break;
+    }
+
+    variation+=
+      .055*sin(config.turns*a+phase*.67)+
+      .025*cos((config.turns+2)*a-phase*.4);
+
+    const r=radius*(
+      1+variation*complexity
+    );
+
+    const x=
+      sin(a)*r*stretchX;
+
+    const z=
+      cos(a)*r*stretchZ;
+
+    points.push(V(x,0,z));
+
+  }
+
+  const curve=new THREE.CatmullRomCurve3(
+    points,
+    true,
+    "centripetal"
+  );
+
+  curve.arcLengthDivisions=3000;
+
+  curve.updateArcLengths();
+
+  return curve;
+
+}
+
+// ==========================================================
+// TRACK GENERATION
+// ==========================================================
+
+// ==========================================================
+// DYNAMIC LEVEL TRACK
+// ==========================================================
+
+const path=generateCircuit(LEVEL);
+
+const LENGTH=path.getLength();
+
+const LAPS=LEVEL.laps;
+
+const FINISH=LENGTH*LAPS;
+
+console.log(
+  "LEVEL:",currentLevel,
+  "WORLD:",WORLD.name,
+  "CIRCUIT:",LEVEL.name,
+  "LENGTH:",Math.round(LENGTH),
+  "LAPS:",LAPS
+);
+
+const SAMPLES=1600;
+
+const samples=[];
+
+for(let i=0;i<SAMPLES;i++){
+  const t=i/SAMPLES;
+
+  const center=path.getPointAt(t);
+
+  const forward=path.getTangentAt(t).normalize();
+
+  const right=V(
+    -forward.z,0,forward.x
+  );
+
+  samples.push({
+    center,
+    forward,
+    right
+  });
+}
+
+function wrap(d){
+  return ((d%LENGTH)+LENGTH)%LENGTH;
+}
+
+function sample(d){
+  const i=Math.floor(
+    wrap(d)/LENGTH*SAMPLES
+  )%SAMPLES;
+
+  return samples[i];
+}
+
+function track(d,lane=0){
+  const index=wrap(d)/LENGTH*SAMPLES;
+
+  const i=Math.floor(index)%SAMPLES;
+  const f=index-Math.floor(index);
+
+  const a=samples[i];
+  const b=samples[(i+1)%SAMPLES];
+
+  const point=a.center.clone().lerp(
+    b.center,f
+  );
+
+  const forward=a.forward.clone()
+    .lerp(b.forward,f)
+    .normalize();
+
+  const right=V(
+    -forward.z,0,forward.x
+  );
+
+  point.addScaledVector(right,lane);
+
+  return{
+    point,
+    forward,
+    right,
+    yaw:Math.atan2(forward.x,forward.z)
+  };
+}
+
+function curvature(distance){
+  const a=sample(distance-7).forward;
+  const b=sample(distance+11).forward;
+
+  return (
+    a.x*b.z-a.z*b.x
+  )/18;
+}
+
+// ==========================================================
+// ROAD SURFACE
+// ==========================================================
+
+function ribbon(left,right,height,color){
+  const vertices=[];
+  const indices=[];
+
+  for(let i=0;i<=SAMPLES;i++){
+    const s=samples[i%SAMPLES];
+
+    for(const lane of [left,right]){
+      vertices.push(
+        s.center.x+s.right.x*lane,
+        height,
+        s.center.z+s.right.z*lane
+      );
+    }
+
+    if(i<SAMPLES){
+      const k=i*2;
+
+      indices.push(
+        k,k+2,k+1,
+        k+1,k+2,k+3
+      );
+    }
+  }
+
+  const geo=new THREE.BufferGeometry();
+
+  geo.setAttribute(
+    "position",
+    new THREE.Float32BufferAttribute(
+      vertices,3
+    )
+  );
+
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+
+  const m=new THREE.MeshStandardMaterial({
+    color,
+    side:THREE.DoubleSide,
+    roughness:.87
+  });
+
+  scene.add(new THREE.Mesh(geo,m));
+}
+
+// World-dependent raceway.
+
+ribbon(
+  -14,14,-.16,
+  WORLD.grass
+);
+
+ribbon(
+  -10.2,10.2,-.08,
+  WORLD.rock
+);
+
+ribbon(
+  -8.4,8.4,0,
+  WORLD.road
+);
+
+ribbon(
+  -7.8,-7.59,.021,
+  WORLD.accent
+);
+
+ribbon(
+  7.59,7.8,.021,
+  WORLD.accent
+);
+
+// ==========================================================
+// INSTANCED GRAPHICS
+// ==========================================================
+
+const batches=new Map();
+
+// ==========================================================
+// WORLD SCENERY COLOR SYSTEM
+// ==========================================================
+
+const worldColorMap=new Map([
+
+  // Grass and islands.
+
+  [0x70b967,WORLD.grass],
+  [0x74bc78,WORLD.grass],
+  [0x73b580,WORLD.grass],
+
+  // Foundation rocks.
+
+  [0x695681,WORLD.rock],
+  [0x74628f,WORLD.rock],
+  [0x66517e,WORLD.rock],
+  [0x795d94,WORLD.rock],
+
+  // Mountains.
+
+  [0x8379ae,WORLD.rock],
+  [0x756b9c,WORLD.rock],
+
+  // Castle roofs.
+
+  [0x7041a8,WORLD.roof],
+
+  // Crystals.
+
+  [0x6af5ff,WORLD.crystal],
+  [0x5cdcff,WORLD.crystal],
+  [0xc178ff,WORLD.crystal],
+  [0x78ffe1,WORLD.crystal],
+  [0xff94db,WORLD.crystal],
+
+  // Road edges.
+
+  [0xe44879,WORLD.accent],
+  [0xffd895,WORLD.accent],
+  [0xffdc9c,WORLD.accent],
+
+  // Tower lights.
+
+  [0xffc657,WORLD.accent],
+  [0xffc841,WORLD.accent]
+
+]);
+
+function instance(
+  geo,color,
+  x,y,z,
+  sx,sy,sz,
+  yaw=0,
+  emission=0,
+  tilt=0
+){
+  if(worldColorMap.has(color)){
+    color=worldColorMap.get(color);
+  }
+
+  const key=
+    geo.uuid+"_"+color+"_"+emission;
+
+  if(!batches.has(key)){
+    batches.set(key,{
+      geo,
+      material:mat(color,emission),
+      transforms:[]
+    });
+  }
+
+  const matrix=new THREE.Matrix4();
+
+  matrix.compose(
+    V(x,y,z),
+
+    new THREE.Quaternion().setFromEuler(
+      new THREE.Euler(0,yaw,tilt)
+    ),
+
+    V(sx,sy,sz)
+  );
+
+  batches.get(key).transforms.push(matrix);
+}
+
+function roadBox(d,lane,y,w,h,l,color,emission=0){
+  const p=track(d,lane);
+
+  instance(
+    cube,color,
+    p.point.x,y,p.point.z,
+    w,h,l,
+    p.yaw,
+    emission
+  );
+}
+
+// Road marking and colorful curbs.
+
+const curbCount=Math.ceil(LENGTH/2.6);
+
+for(let i=0;i<curbCount;i++){
+  const d=i/curbCount*LENGTH;
+
+  for(const side of [-1,1]){
+    roadBox(
+      d,side*8.25,
+      .07,.74,.14,2.75,
+      i%2?0xfff6da:0xe44879
+    );
+  }
+
+  if(i%3===0){
+    roadBox(
+      d,0,.025,.15,.025,3.2,
+      0xffdc9c
+    );
+  }
+}
+
+// Stone barriers.
+
+const railCount=Math.ceil(LENGTH/4);
+
+for(let i=0;i<railCount;i++){
+  const d=i/railCount*LENGTH;
+
+  for(const side of [-1,1]){
+    roadBox(
+      d,side*10.34,
+      .42,.44,.9,4.14,
+      0x837da4
+    );
+
+    roadBox(
+      d,side*10.34,
+      .95,.55,.16,4.18,
+      0xffd895
+    );
+
+    if(i%5===0){
+      roadBox(
+        d,side*10.34,
+        1.12,.71,2.36,.71,
+        0x665582
+      );
+
+      const p=track(d,side*10.34);
+
+      instance(
+        gemGeo,0x6af5ff,
+        p.point.x,2.65,p.point.z,
+        .38,.68,.38,
+        0,.85
+      );
+    }
+  }
+}
+
+// Floating foundation rocks.
+
+for(let i=0;i<175;i++){
+  const p=track(i/175*LENGTH);
+
+  instance(
+    rockGeo,
+    i%2?0x695681:0x74628f,
+    p.point.x,-6.55,p.point.z,
+    15,6.3,12,
+    p.yaw
+  );
+}
+
+// ==========================================================
+// FANTASY TREES
+// ==========================================================
+
+function fantasyTree(x,z,s,style){
+  instance(
+    cylinderGeo,0x70413b,
+    x,1.23*s,z,
+    .35*s,2.7*s,.35*s
+  );
+
+  const palettes=[
+    [0x2c8a67,0x52b76a,0x9dd858],
+    [0xad70df,0xd38df0,0xffacd7],
+    [0x287f94,0x38b9bd,0x66e6cb],
+    [0xe98842,0xffad52,0xffdc69]
+  ];
+
+  const palette=palettes[style%4];
+
+  for(let j=0;j<3;j++){
+    instance(
+      roundGeo,
+      palette[j],
+      x+(j-1)*.62*s,
+      (2.67+j*.59)*s,
+      z+sin(j*3)*.67*s,
+      1.56*s,
+      1.47*s,
+      1.55*s
+    );
+  }
+}
+
+// ==========================================================
+// FLOATING ISLANDS
+// ==========================================================
+
+function floatingIsland(x,y,z,r,color){
+  instance(
+    rockGeo,0x66517e,
+    x,y-r*.57,z,
+    r,r*.73,r
+  );
+
+  instance(
+    roundGeo,color,
+    x,y,z,
+    r*.99,.63,r*.99
+  );
+
+  for(let i=0;i<6;i++){
+    const angle=i/6*TAU;
+
+    instance(
+      rockGeo,0x795d94,
+      x+cos(angle)*r*.69,
+      y-r*.48,
+      z+sin(angle)*r*.69,
+      r*.34,r*.72,r*.34
+    );
+  }
+}
+
+for(let i=0;i<115;i++){
+  const d=random(0,LENGTH);
+
+  const side=random()>.5?1:-1;
+
+  const lane=side*random(23,54);
+
+  const p=track(d,lane).point;
+
+  const radius=random(5,11);
+
+  floatingIsland(
+    p.x,-.43,p.z,radius,
+    0x70b967
+  );
+
+  const style=Math.floor(
+    wrap(d)/LENGTH*4
+  );
+
+  for(let j=0;j<4;j++){
+    fantasyTree(
+      p.x+random(-3,3),
+      p.z+random(-3,3),
+      random(.69,1.45),
+      style
+    );
+  }
+}
+
+// ==========================================================
+// MAGIC CRYSTALS
+// ==========================================================
+
+for(let i=0;i<160;i++){
+  const d=random(0,LENGTH);
+
+  const side=random()>.5?1:-1;
+
+  const p=track(
+    d,side*random(11.5,13.2)
+  ).point;
+
+  const height=random(1.2,4.6);
+
+  const color=[
+    0x5cdcff,
+    0xc178ff,
+    0x78ffe1,
+    0xff94db
+  ][i%4];
+
+  instance(
+    gemGeo,color,
+    p.x,height*.45,p.z,
+    .57,height*.63,.57,
+    random(0,TAU),
+    .43,
+    random(-.22,.22)
+  );
+}
+
+// ==========================================================
+// MUSHROOMS
+// ==========================================================
+
+for(let i=0;i<90;i++){
+  const d=random(
+    LENGTH*.13,LENGTH*.36
+  );
+
+  const p=track(
+    d,(i%2?1:-1)*12.3
+  ).point;
+
+  const scale=random(.4,1.7);
+
+  instance(
+    cylinderGeo,0xffedc8,
+    p.x,.68*scale,p.z,
+    .19*scale,
+    1.36*scale,
+    .19*scale
+  );
+
+  instance(
+    roundGeo,
+    i%2?0xff467b:0x9b5bea,
+    p.x,1.4*scale,p.z,
+    .89*scale,
+    .51*scale,
+    .89*scale,
+    0,.26
+  );
+}
+
+// ==========================================================
+// CASTLE TOWERS
+// ==========================================================
+
+function tower(x,y,z,s){
+  instance(
+    cylinderGeo,0xe3d4bc,
+    x,y+4.8*s,z,
+    2.19*s,
+    9.6*s,
+    2.19*s
+  );
+
+  instance(
+    cylinderGeo,0xc5a7c4,
+    x,y+9.21*s,z,
+    2.54*s,
+    1.1*s,
+    2.54*s
+  );
+
+  instance(
+    roofGeo,0x7041a8,
+    x,y+12.17*s,z,
+    2.91*s,
+    5.33*s,
+    2.91*s
+  );
+
+  instance(
+    gemGeo,0xffc841,
+    x,y+15.13*s,z,
+    .32*s,.65*s,.32*s,
+    0,.91
+  );
+
+  for(let i=0;i<6;i++){
+    const a=i/6*TAU;
+
+    for(let h=0;h<2;h++){
+      instance(
+        cube,0xffc657,
+        x+sin(a)*2.14*s,
+        y+(3.2+h*3.55)*s,
+        z+cos(a)*2.14*s,
+        .55*s,
+        1.36*s,
+        .12*s,
+        a,.72
+      );
+    }
+  }
+}
+
+// Main kingdom.
+
+floatingIsland(0,1,0,44,0x74bc78);
+
+instance(
+  cube,0xcab9c6,
+  0,8,0,
+  30,16,22
+);
+
+for(let i=0;i<8;i++){
+  const a=i/8*TAU;
+
+  tower(
+    cos(a)*18,
+    1,
+    sin(a)*18,
+    i%2?1.8:2.3
+  );
+}
+
+tower(0,13,0,2.45);
+
+// Outer fantasy castle clusters.
+
+for(let i=0;i<12;i++){
+  const p=track(
+    i/12*LENGTH,
+    55
+  ).point;
+
+  floatingIsland(
+    p.x,0,p.z,13,
+    0x73b580
+  );
+
+  tower(
+    p.x,0,p.z,
+    random(1.1,2.05)
+  );
+}
+
+// ==========================================================
+// MOUNTAINS AND CLOUDS
+// ==========================================================
+
+for(let i=0;i<44;i++){
+  const a=i/44*TAU;
+
+  const r=random(260,345);
+
+  const x=cos(a)*r;
+  const z=sin(a)*r;
+
+  const h=random(54,135);
+
+  instance(
+    coneGeo,
+    i%2?0x8379ae:0x756b9c,
+    x,h*.32-24,z,
+    54,h,54
+  );
+
+  instance(
+    coneGeo,0xffeefb,
+    x,h*.68-24,z,
+    15,h*.28,15
+  );
+}
+
+for(let i=0;i<140;i++){
+  const x=random(-340,340);
+  const z=random(-340,340);
+
+  const y=i%4===0
+    ?random(35,72)
+    :random(-47,-16);
+
+  for(let j=0;j<4;j++){
+    instance(
+      roundGeo,
+      i%2?0xffedf4:0xe6e6ff,
+      x+j*6,
+      y+random(-1,2),
+      z,
+      random(8,15),
+      random(3.3,6.8),
+      random(7,14)
+    );
+  }
+}
+
+// ==========================================================
+// LEVEL-DEPENDENT BOOST PADS
+// ==========================================================
+
+const pads=[];
+
+const padCount=LEVEL.padCount;
+
+const padPatterns=[
+
+  [0,0,-3,0,3],
+
+  [-3,3,0,-3,3],
+
+  [-4,4,-4,0,4],
+
+  [-5,0,5,-5,5],
+
+  [-5,5,-4,4,0,5]
+
+];
+
+const pattern=padPatterns[
+  LEVEL.circuitIndex
+];
+
+for(let i=0;i<padCount;i++){
+
+  const distance=
+    (i+.58)/padCount*LENGTH;
+
+  const lane=
+    pattern[i%pattern.length];
+
+  const width=
+    4.2-LEVEL.progress*1.15;
+
+  pads.push({
+    distance,
+    lane,
+    width
+  });
+
+  roadBox(
+    distance,
+    lane,
+    .05,
+    width,.06,8,
+    0x1654b6,.55
+  );
+
+  for(let j=0;j<4;j++){
+
+    const d=distance-2.9+j*1.9;
+
+    roadBox(
+      d,
+      lane,
+      .093,
+      width*.83,
+      .045,
+      .61,
+      0x32ffff,
+      1.12
+    );
+
+  }
+
+}
+
+// ==========================================================
+// COIN BALLOONS
+// ==========================================================
+const coins=[];
+const coinBursts=[];
+let raceCoins=0;
+let coinCooldown=0;
+
+const coinGeometry=new THREE.SphereGeometry(.8,16,12);
+const coinMaterial=new THREE.MeshStandardMaterial({
+  color:0xffd633,
+  emissive:0xff9900,
+  emissiveIntensity:.45,
+  metalness:.65,
+  roughness:.25
+});
+
+for(let i=0;i<30;i++){
+  const distance=(i+.35)/30*LENGTH;
+  const lane=[-4,0,4][i%3];
+  const point=track(distance,lane).point;
+
+  const balloon=group();
+  balloon.position.set(point.x,1.55,point.z);
+
+  const orb=new THREE.Mesh(coinGeometry,coinMaterial);
+  balloon.add(orb);
+
+  // Balloon string.
+  box(balloon,0xffe9a0,0,-.9,0,.035,.7,.035);
+
+  // Highlight.
+  mesh(
+    balloon,roundGeo,0xffffff,
+    -.25,.27,.55,
+    .18,.24,.08
+  );
+
+  coins.push({
+    distance,
+    lane,
+    balloon,
+    collected:false,
+    phase:i*.7
+  });
+}
+
+function createCoinBurst(position){
+  for(let i=0;i<10;i++){
+    const particle=mesh(
+      scene,gemGeo,
+      mat(i%2?0xffd52e:0xfff2a1,1),
+      position.x,
+      position.y,
+      position.z,
+      .16,.16,.16
+    );
+
+    const angle=i/10*TAU;
+    coinBursts.push({
+      particle,
+      life:.6,
+      velocity:V(
+        cos(angle)*random(2,6),
+        random(2,6),
+        sin(angle)*random(2,6)
+      )
+    });
+  }
+}
+
+function resetCoins(){
+  raceCoins=0;
+  coinCooldown=0;
+
+  for(const coin of coins){
+    coin.collected=false;
+    coin.balloon.visible=true;
+  }
+
+  for(const burst of coinBursts){
+    scene.remove(burst.particle);
+  }
+  coinBursts.length=0;
+
+  $("coinHud").textContent="🪙 0";
+}
+
+function updateCoins(dt,time){
+  for(const coin of coins){
+    if(!coin.collected){
+      coin.balloon.rotation.y+=dt*2;
+      coin.balloon.position.y=
+        1.55+sin(time*2+coin.phase)*.2;
+    }
+  }
+
+  for(let i=coinBursts.length-1;i>=0;i--){
+    const burst=coinBursts[i];
+    burst.life-=dt;
+
+    burst.particle.position.addScaledVector(
+      burst.velocity,dt
+    );
+
+    burst.velocity.y-=8*dt;
+    burst.particle.scale.setScalar(
+      Math.max(0,burst.life/.6)*.16
+    );
+
+    if(burst.life<=0){
+      scene.remove(burst.particle);
+      coinBursts.splice(i,1);
+    }
+  }
+}
+
+function collectCoins(){
+  if(player.finished)return;
+
+  for(const coin of coins){
+    if(coin.collected)continue;
+
+    const gap=Math.abs(
+      relativeDistance(player.distance,coin.distance)
+    );
+
+    if(gap<2.6&&Math.abs(player.lane-coin.lane)<1.8){
+      coin.collected=true;
+      coin.balloon.visible=false;
+      raceCoins++;
+
+      $("coinHud").textContent="🪙 "+raceCoins;
+      createCoinBurst(coin.balloon.position);
+
+      // Visual/audio reward only: no speed or steering change.
+      tone(1050,.16,.035);
+    }
+  }
+}
+
+// Finish line.
+
+for(let i=0;i<16;i++){
+  for(let j=0;j<2;j++){
+    roadBox(
+      j*.95,
+      i-7.5,
+      .055,
+      1,.05,.94,
+      (i+j)%2?0xffffff:0x241c37
+    );
+  }
+}
+
+// ==========================================================
+// UNIQUE FANTASY WORLD DECORATIONS
+// ==========================================================
+
+function addWorldDecorations(){
+
+  const world=LEVEL.worldIndex;
+
+  const count=48+world*4;
+
+  for(let i=0;i<count;i++){
+
+    const d=(i+.5)/count*LENGTH;
+
+    const side=i%2?1:-1;
+
+    const lane=side*random(18,29);
+
+    const p=track(d,lane).point;
+
+    const x=p.x;
+    const z=p.z;
+
+    const s=random(.76,1.55);
+
+    // Floating base for decorations.
+
+    floatingIsland(
+      x,-.85,z,
+      4.3*s,
+      WORLD.grass
+    );
+
+    switch(world){
+
+      // ======================================
+      // WORLD 1 — SKY KINGDOM
+      // ======================================
+
+      case 0:{
+
+        const y=random(8,25);
+
+        // Hot air balloon.
+
+        instance(
+          roundGeo,
+          i%2?0xff527e:0xffb52c,
+          x,y,z,
+          2.5*s,3.2*s,2.5*s
+        );
+
+        instance(
+          cylinderGeo,
+          0x79534a,
+          x,y-3.8*s,z,
+          .65*s,.8*s,.65*s
+        );
+
+        for(const sign of [-1,1]){
+
+          instance(
+            cylinderGeo,
+            0xffe0a0,
+            x+sign*.49*s,
+            y-2.9*s,z,
+            .035*s,1.4*s,.035*s
+          );
+
+        }
+
+        break;
+      }
+
+      // ======================================
+      // WORLD 2 — GIANT MUSHROOM FOREST
+      // ======================================
+
+      case 1:{
+
+        instance(
+          cylinderGeo,
+          0xffebc0,
+          x,2.1*s,z,
+          .65*s,4.2*s,.65*s
+        );
+
+        instance(
+          roundGeo,
+          i%2?0xff4278:0x9b4bff,
+          x,4.6*s,z,
+          3.1*s,1.8*s,3.1*s,
+          0,.22
+        );
+
+        for(let j=0;j<5;j++){
+
+          const a=j/5*TAU;
+
+          instance(
+            roundGeo,
+            0xffffff,
+            x+cos(a)*2*s,
+            5.6*s,
+            z+sin(a)*2*s,
+            .42*s,.24*s,.42*s
+          );
+
+        }
+
+        break;
+      }
+
+      // ======================================
+      // WORLD 3 — GIANT CRYSTAL CLUSTERS
+      // ======================================
+
+      case 2:{
+
+        for(let j=-2;j<=2;j++){
+
+          const h=random(4,12)*s;
+
+          instance(
+            gemGeo,
+            j%2?0x6aeaff:WORLD.crystal,
+            x+j*1.1*s,
+            h*.5,
+            z+random(-1,1),
+            1.1*s,h*.65,1.1*s,
+            random(0,TAU),
+            .72,
+            j*.13
+          );
+
+        }
+
+        break;
+      }
+
+      // ======================================
+      // WORLD 4 — SNOWY PINE FOREST
+      // ======================================
+
+      case 3:{
+
+        instance(
+          cylinderGeo,
+          0x765249,
+          x,1.5*s,z,
+          .42*s,3*s,.42*s
+        );
+
+        for(let j=0;j<4;j++){
+
+          const width=3-j*.48;
+
+          instance(
+            coneGeo,
+            j%2?0xffffff:0xb4eaff,
+            x,(3+j*1.3)*s,z,
+            width*s,
+            3.8*s,
+            width*s
+          );
+
+        }
+
+        break;
+      }
+
+      // ======================================
+      // WORLD 5 — DESERT PYRAMIDS
+      // ======================================
+
+      case 4:{
+
+        for(let j=0;j<7;j++){
+
+          const size=(7-j)*1.08*s;
+
+          instance(
+            cube,
+            j%2?0xd99c47:0xe8b65e,
+            x,(j+.5)*.95*s,z,
+            size,.97*s,size,
+            .78
+          );
+
+        }
+
+        instance(
+          gemGeo,
+          0xffe56d,
+          x,7.3*s,z,
+          .65*s,1.2*s,.65*s,
+          0,.9
+        );
+
+        break;
+      }
+
+      // ======================================
+      // WORLD 6 — LAVA VOLCANOES
+      // ======================================
+
+      case 5:{
+
+        instance(
+          coneGeo,
+          0x3c2329,
+          x,4*s,z,
+          5*s,8*s,5*s
+        );
+
+        instance(
+          roundGeo,
+          0xff3c08,
+          x,7.55*s,z,
+          1.5*s,.65*s,1.5*s,
+          0,1.45
+        );
+
+        for(let j=0;j<5;j++){
+
+          instance(
+            roundGeo,
+            j%2?0xff6219:0xffbd2b,
+            x+random(-1,1)*s,
+            random(8,13)*s,
+            z+random(-1,1)*s,
+            .27*s,.42*s,.27*s,
+            0,1.4
+          );
+
+        }
+
+        break;
+      }
+
+      // ======================================
+      // WORLD 7 — HAUNTED RUINS
+      // ======================================
+
+      case 6:{
+
+        for(const sign of [-1,1]){
+
+          instance(
+            cube,
+            0x372d50,
+            x+sign*2*s,
+            3.5*s,z,
+            .9*s,7*s,.9*s
+          );
+
+          instance(
+            gemGeo,
+            0xbe51ff,
+            x+sign*2*s,
+            7.7*s,z,
+            .58*s,1.1*s,.58*s,
+            0,1.2
+          );
+
+        }
+
+        instance(
+          cube,
+          0x493460,
+          x,6.8*s,z,
+          5*s,.85*s,1.1*s
+        );
+
+        // Floating ghost.
+
+        instance(
+          roundGeo,
+          0xc6bcff,
+          x,4.1*s,z,
+          .9*s,1.35*s,.9*s,
+          0,.45
+        );
+
+        break;
+      }
+
+      // ======================================
+      // WORLD 8 — CORAL KINGDOM
+      // ======================================
+
+      case 7:{
+
+        for(let j=-2;j<=2;j++){
+
+          const height=random(2,6)*s;
+
+          instance(
+            cylinderGeo,
+            j%2?0xff7e9d:0xffa75c,
+            x+j*.75*s,
+            height*.5,
+            z,
+            .29*s,height,.29*s,
+            0,.12,j*.23
+          );
+
+          instance(
+            roundGeo,
+            0x65ffef,
+            x+j*.75*s,
+            height,
+            z,
+            .63*s,.63*s,.63*s,
+            0,.65
+          );
+
+        }
+
+        break;
+      }
+
+      // ======================================
+      // WORLD 9 — DRAGON TEMPLES
+      // ======================================
+
+      case 8:{
+
+        for(let j=0;j<4;j++){
+
+          const width=(3.4-j*.42)*s;
+
+          instance(
+            cylinderGeo,
+            0xa63432,
+            x,(1.5+j*3)*s,z,
+            width*.52,
+            3*s,
+            width*.52
+          );
+
+          instance(
+            roofGeo,
+            0xe4a43c,
+            x,(3+j*3)*s,z,
+            width,
+            2*s,
+            width,
+            .4
+          );
+
+        }
+
+        instance(
+          gemGeo,
+          0xffc52e,
+          x,13*s,z,
+          .56*s,1.6*s,.56*s,
+          0,1.2
+        );
+
+        break;
+      }
+
+      // ======================================
+      // WORLD 10 — CELESTIAL PLANETS
+      // ======================================
+
+      case 9:{
+
+        const y=random(9,28);
+
+        const size=random(2,5)*s;
+
+        instance(
+          roundGeo,
+          i%2?0x9d67ff:0x459eff,
+          x,y,z,
+          size,size,size,
+          0,.3
+        );
+
+        // Planetary rings.
+
+        for(let j=0;j<22;j++){
+
+          const a=j/22*TAU;
+
+          instance(
+            gemGeo,
+            WORLD.accent,
+            x+cos(a)*size*1.65,
+            y+sin(a)*size*.42,
+            z+sin(a)*size*1.65,
+            .21*s,.21*s,.21*s,
+            0,.95
+          );
+
+        }
+
+        break;
+      }
+
+    }
+
+  }
+
+  // Extra glowing road-edge details.
+
+  if(
+    world===5||
+    world===6||
+    world===8||
+    world===9
+  ){
+
+    for(let i=0;i<160;i++){
+
+      const d=i/160*LENGTH;
+
+      for(const side of [-1,1]){
+
+        roadBox(
+          d,
+          side*8.99,
+          .045,
+          .18,.07,
+          LENGTH/160+.4,
+          WORLD.crystal,
+          1.25
+        );
+
+      }
+
+    }
+
+  }
+
+}
+
+addWorldDecorations();
+
+// Create instanced batches.
+
+for(const batch of batches.values()){
+  const object=new THREE.InstancedMesh(
+    batch.geo,
+    batch.material,
+    batch.transforms.length
+  );
+
+  batch.transforms.forEach((matrix,i)=>{
+    object.setMatrixAt(i,matrix);
+  });
+
+  object.instanceMatrix.needsUpdate=true;
+
+  scene.add(object);
+}
+
+// ==========================================================
+// TEXT LABELS
+// ==========================================================
+
+function label(text,color="#ffffff"){
+  const canvas=document.createElement("canvas");
+
+  canvas.width=512;
+  canvas.height=128;
+
+  const c=canvas.getContext("2d");
+
+  c.fillStyle="#17163bdc";
+  c.fillRect(9,12,494,104);
+
+  c.strokeStyle="#ffffff40";
+  c.lineWidth=4;
+  c.strokeRect(9,12,494,104);
+
+  c.fillStyle=color;
+  c.font="bold 53px Arial";
+  c.textAlign="center";
+  c.textBaseline="middle";
+
+  c.fillText(text,256,67,461);
+
+  const texture=new THREE.CanvasTexture(canvas);
+
+  texture.colorSpace=THREE.SRGBColorSpace;
+
+  const sprite=new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map:texture,
+      transparent:true,
+      depthWrite:false
+    })
+  );
+
+  sprite.scale.set(3.6,.9,1);
+
+  return sprite;
+}
+
+// Finish arch.
+
+const arch=group();
+
+const startLine=track(0);
+
+arch.position.copy(startLine.point);
+arch.rotation.y=startLine.yaw;
+
+for(const side of [-1,1]){
+  box(
+    arch,0x644283,
+    side*9.4,3.8,0,
+    1,7.6,1
+  );
+
+  mesh(
+    arch,gemGeo,
+    mat(0xffdc52,1),
+    side*9.4,8.32,0,
+    .73,1.18,.73
+  );
+}
+
+box(
+  arch,0x5b348a,
+  0,7.25,0,
+  19.5,1.91,1.1
+);
+
+box(
+  arch,0xffc653,
+  0,8.28,0,
+  19.9,.23,1.34
+);
+
+const banner=label(
+  "AETHER RACERS",
+  "#ffdf68"
+);
+
+banner.position.set(0,7.23,-.78);
+banner.scale.set(10,2.5,1);
+
+arch.add(banner);
+
+// ==========================================================
+// FLOATING MAGIC PARTICLES
+// ==========================================================
+
+const magicCount=1300;
+
+const particlesGeo=new THREE.BufferGeometry();
+
+const particlePositions=
+  new Float32Array(magicCount*3);
+
+const particleBase=[];
+
+for(let i=0;i<magicCount;i++){
+  const d=random(0,LENGTH);
+
+  const lane=(i%2?1:-1)*random(8,23);
+
+  const point=track(d,lane).point;
+
+  particleBase.push({
+    x:point.x,
+    y:random(.4,8),
+    z:point.z,
+    phase:random(0,TAU)
+  });
+
+  particlePositions[i*3]=point.x;
+  particlePositions[i*3+1]=random(1,8);
+  particlePositions[i*3+2]=point.z;
+}
+
+particlesGeo.setAttribute(
+  "position",
+  new THREE.BufferAttribute(
+    particlePositions,3
+  )
+);
+
+const particles=new THREE.Points(
+  particlesGeo,
+  new THREE.PointsMaterial({
+    color:0xffe584,
+    size:.43,
+    map:glowMap,
+    transparent:true,
+    depthWrite:false,
+    blending:THREE.AdditiveBlending
+  })
+);
+
+scene.add(particles);
+
+// ==========================================================
+// FANTASY WEATHER
+// ==========================================================
+
+particles.material.color.set(
+  WORLD.crystal
+);
+
+const weatherCount=
+  LEVEL.worldIndex===3?1700:850;
+
+const weatherGeo=
+  new THREE.BufferGeometry();
+
+const weatherPositions=
+  new Float32Array(weatherCount*3);
+
+const weatherData=[];
+
+for(let i=0;i<weatherCount;i++){
+
+  const x=random(-230,230);
+
+  const y=random(0,68);
+
+  const z=random(-230,230);
+
+  weatherPositions[i*3]=x;
+
+  weatherPositions[i*3+1]=y;
+
+  weatherPositions[i*3+2]=z;
+
+  weatherData.push({
+
+    x,y,z,
+
+    speed:random(1,4),
+
+    phase:random(0,TAU)
+
+  });
+
+}
+
+weatherGeo.setAttribute(
+  "position",
+  new THREE.BufferAttribute(
+    weatherPositions,3
+  )
+);
+
+const weather=new THREE.Points(
+
+  weatherGeo,
+
+  new THREE.PointsMaterial({
+
+    color:
+      LEVEL.worldIndex===3?0xffffff:
+      LEVEL.worldIndex===5?0xff6d22:
+      LEVEL.worldIndex===4?0xffdd87:
+      WORLD.crystal,
+
+    size:
+      LEVEL.worldIndex===3?.73:.55,
+
+    map:glowMap,
+
+    transparent:true,
+
+    opacity:.85,
+
+    depthWrite:false,
+
+    blending:THREE.AdditiveBlending
+
+  })
+
+);
+
+weather.frustumCulled=false;
+
+scene.add(weather);
+
+function animateWeather(time){
+
+  const world=LEVEL.worldIndex;
+
+  for(let i=0;i<weatherCount;i++){
+
+    const b=weatherData[i];
+
+    let x=b.x;
+    let y=b.y;
+    let z=b.z;
+
+    switch(world){
+
+      case 3:
+
+        // Snowfall.
+
+        y=68-(
+          (68-b.y+time*b.speed*1.7)%68
+        );
+
+        x+=sin(time*.8+b.phase)*3;
+
+        break;
+
+      case 4:
+
+        // Desert sandstorm.
+
+        x=(
+          (b.x+230+time*b.speed*4)%460
+        )-230;
+
+        y=b.y*.32;
+
+        break;
+
+      case 5:
+
+        // Rising lava sparks.
+
+        y=(b.y+time*b.speed*2.6)%68;
+
+        x+=sin(time+b.phase)*2;
+
+        break;
+
+      case 7:
+
+        // Magical ocean bubbles.
+
+        y=(b.y+time*b.speed*.67)%68;
+
+        x+=sin(time*.8+b.phase)*1.2;
+
+        break;
+
+      case 9:
+
+        // Floating stardust.
+
+        y+=sin(time*.45+b.phase)*5;
+
+        z+=cos(time*.28+b.phase)*3;
+
+        break;
+
+      default:
+
+        // Magical fireflies.
+
+        y=b.y*.35+
+          sin(time+b.phase)*1.7;
+
+        x+=sin(time*.6+b.phase)*2;
+
+        break;
+
+    }
+
+    weatherPositions[i*3]=x;
+
+    weatherPositions[i*3+1]=y;
+
+    weatherPositions[i*3+2]=z;
+
+  }
+
+  weatherGeo.attributes.position
+    .needsUpdate=true;
+
+}
+
+// ==========================================================
+// FLOATING DRAGON
+// ==========================================================
+
+const dragon=group();
+
+mesh(
+  dragon,roundGeo,0x3285c6,
+  0,0,0,
+  2.6,2.2,4.1
+);
+
+mesh(
+  dragon,roundGeo,0x52b7dd,
+  0,1.01,3.4,
+  2.3,2.1,2.3
+);
+
+const dragonWings=[];
+
+for(const side of [-1,1]){
+  mesh(
+    dragon,roundGeo,0xffda43,
+    side*.89,1.61,5.32,
+    .32,.4,.28
+  );
+
+  mesh(
+    dragon,coneGeo,0xffd282,
+    side*1.14,3.12,3,
+    .43,2.1,.43
+  );
+
+  const wing=group(dragon);
+
+  wing.position.set(
+    side*1.78,.78,0
+  );
+
+  mesh(
+    wing,rockGeo,0x47cbd0,
+    side*3.28,.63,-.52,
+    4.3,.53,2.86
+  );
+
+  dragonWings.push({
+    wing,side
+  });
+}
+
+for(let i=0;i<7;i++){
+  mesh(
+    dragon,roundGeo,0x317ebb,
+    0,-.12,-3.21-i*1.1,
+    1.19-i*.13,
+    1.1-i*.13,
+    1.32
+  );
+}
+
+// ==========================================================
+// FANTASY SPORTS CAR
+// ==========================================================
+
+const tireGeo=new THREE.CylinderGeometry(
+  .434,.434,.42,14
+);
+
+const rimGeo=new THREE.CylinderGeometry(
+  .278,.278,.438,10
+);
+
+function createCar(color,name){
+  const root=group();
+
+  const body=group(root);
+
+  const paint=new THREE.MeshStandardMaterial({
+    color,
+    flatShading:true,
+    roughness:.33,
+    metalness:.34
+  });
+
+  const wheels=[];
+  const flames=[];
+
+  // Chassis.
+
+  box(
+    body,0x212536,
+    0,.43,0,
+    2.36,.32,4.33
+  );
+
+  box(
+    body,paint,
+    0,.78,0,
+    2.33,.56,4.15
+  );
+
+  // Sloping hood.
+
+  const hood=box(
+    body,paint,
+    0,1.035,1.39,
+    2.23,.27,1.42
+  );
+
+  hood.rotation.x=.13;
+
+  // Glass cabin.
+
+  box(
+    body,0x183853,
+    0,1.33,-.22,
+    1.93,.75,2.05
+  );
+
+  const frontGlass=box(
+    body,0x254d69,
+    0,1.34,.86,
+    1.91,.84,.16
+  );
+
+  frontGlass.rotation.x=-.48;
+
+  const backGlass=box(
+    body,0x183853,
+    0,1.33,-1.31,
+    1.89,.82,.15
+  );
+
+  backGlass.rotation.x=.49;
+
+  box(
+    body,paint,
+    0,1.73,-.23,
+    1.97,.16,2.08
+  );
+
+  // Golden racing stripe.
+
+  box(
+    body,0xffdf68,
+    0,1.822,-.23,
+    .32,.025,2.02
+  );
+
+  const stripe=box(
+    body,0xffdf68,
+    0,1.19,1.38,
+    .32,.028,1.37
+  );
+
+  stripe.rotation.x=.13;
+
+  // Magical hood crystal.
+
+  mesh(
+    body,gemGeo,
+    mat(0x77f7ff,1),
+    0,1.29,1.54,
+    .16,.25,.16
+  );
+
+  for(const side of [-1,1]){
+    // Side panels.
+
+    box(
+      body,0xffcd59,
+      side*1.176,.68,0,
+      .05,.113,3.52
+    );
+
+    box(
+      body,paint,
+      side*.975,1.33,-.27,
+      .096,.8,.146
+    );
+
+    box(
+      body,paint,
+      side*1.23,1.15,.61,
+      .3,.15,.326
+    );
+
+    // Headlights.
+
+    box(
+      body,mat(0xfff5bd,.9),
+      side*.76,.84,2.101,
+      .62,.24,.083
+    );
+
+    // Brake lights.
+
+    box(
+      body,mat(0xff2547,1.3),
+      side*.76,.88,-2.105,
+      .63,.236,.084
+    );
+
+    // Spoiler.
+
+    box(
+      body,0x25293c,
+      side*.86,1.3,-1.81,
+      .12,.54,.15
+    );
+
+    // Golden side wings.
+
+    const fin=mesh(
+      body,rockGeo,
+      0xffcf5d,
+      side*1.3,1.15,-1.57,
+      .54,.13,.81
+    );
+
+    fin.rotation.z=side*.32;
+
+    // Magic exhaust.
+
+    box(
+      body,0x393650,
+      side*.71,.45,-2.19,
+      .31,.25,.24
+    );
+
+    const flame=mesh(
+      body,coneGeo,
+      mat(0x36f5ff,2),
+      side*.71,.45,-2.84,
+      .176,1.38,.176
+    );
+
+    flame.rotation.x=-PI/2;
+
+    const aura=glow(
+      body,0x37eaff,
+      1.94,
+      side*.71,.45,-2.57
+    );
+
+    flames.push({
+      flame,aura
+    });
+
+    // Tires.
+
+    for(const z of [-1.38,1.38]){
+      const wheel=group(root);
+
+      wheel.position.set(
+        side*1.115,.445,z
+      );
+
+      const tire=new THREE.Mesh(
+        tireGeo,mat(0x181925)
+      );
+
+      tire.rotation.z=PI/2;
+
+      wheel.add(tire);
+
+      const rim=new THREE.Mesh(
+        rimGeo,mat(0xd6cae3)
+      );
+
+      rim.rotation.z=PI/2;
+
+      wheel.add(rim);
+
+      box(
+        wheel,0x514975,
+        side*.224,0,0,
+        .041,.152,.389
+      );
+
+      wheels.push(wheel);
+    }
+  }
+
+  box(
+    body,paint,
+    0,1.58,-1.89,
+    2.59,.155,.46
+  );
+
+  box(
+    body,0xffce59,
+    0,1.67,-1.89,
+    2.59,.049,.46
+  );
+
+  // Front grille and splitter.
+  box(body,0x101522,0,.57,2.15,1.45,.24,.12);
+  box(body,0x303849,0,.38,2.19,2.2,.12,.28);
+
+  // Rear diffuser.
+  box(body,0x151a28,0,.43,-2.19,1.7,.22,.18);
+
+  // Side skirts and wheel-arch accents.
+  for(const side of [-1,1]){
+    box(body,0x151a28,side*1.18,.42,0,.12,.18,3.75);
+
+    for(const z of [-1.38,1.38]){
+      const arch=mesh(
+        body,roundGeo,0x252a38,
+        side*1.12,.75,z,
+        .17,.48,.62
+      );
+      arch.scale.y=.32;
+    }
+
+    // More detailed headlights.
+    box(
+      body,mat(0xa9efff,1.4),
+      side*.76,.86,2.16,
+      .45,.07,.04
+    );
+
+    // Door handle.
+    box(
+      body,0xd7e8ef,
+      side*1.18,1.05,-.35,
+      .04,.06,.32
+    );
+
+    // Mirrors.
+    box(
+      body,0x252a38,
+      side*1.18,1.34,.55,
+      .3,.13,.2
+    );
+  }
+
+  // Glossy windshield highlight.
+  const glassHighlight=box(
+    body,mat(0x84cfff,.18),
+    -.55,1.48,.88,
+    .07,.55,.025
+  );
+  glassHighlight.rotation.x=-.48;
+  glassHighlight.rotation.z=-.2;
+
+  // Contact shadow.
+
+  const shadow=new THREE.Mesh(
+    new THREE.CircleGeometry(1,24),
+    new THREE.MeshBasicMaterial({
+      color:0x17112b,
+      transparent:true,
+      opacity:.34,
+      depthWrite:false
+    })
+  );
+
+  shadow.rotation.x=-PI/2;
+  shadow.position.y=.04;
+  shadow.scale.set(1.65,2.6,1);
+
+  root.add(shadow);
+
+  const nameTag=label(name);
+
+  nameTag.position.y=2.91;
+
+  root.add(nameTag);
+
+  return{
+    root,
+    body,
+    wheels,
+    flames,
+    nameTag,
+    paint
+  };
+}
+
+// ==========================================================
+// RACERS AND AI PERSONALITIES
+// ==========================================================
+
+const profiles=[
+  {
+    name:"YOU",
+    color:0xf13d47,
+    top:50,
+    skill:1,
+    aggression:1,
+    boostRate:1
+  },
+  {
+    name:"Blaze",
+    color:0xff7b24,
+    top:48,
+    skill:1.02,
+    aggression:1.25,
+    boostRate:1.05
+  },
+  {
+    name:"Frost",
+    color:0x2684ff,
+    top:46,
+    skill:1.08,
+    aggression:.82,
+    boostRate:.82
+  },
+  {
+    name:"Venom",
+    color:0x37d653,
+    top:47,
+    skill:1.18,
+    aggression:1,
+    boostRate:.87
+  },
+  {
+    name:"Shadow",
+    color:0x9a44ff,
+    top:51,
+    skill:.91,
+    aggression:1.12,
+    boostRate:1
+  },
+  {
+    name:"Solar",
+    color:0xffcd29,
+    top:46,
+    skill:.97,
+    aggression:1,
+    boostRate:1.48
+  },
+  {
+    name:"Luna",
+    color:0xff6db6,
+    top:45,
+    skill:1.13,
+    aggression:.88,
+    boostRate:.91
+  },
+  {
+    name:"Ghost",
+    color:0x31ebeb,
+    top:49,
+    skill:.98,
+    aggression:1.14,
+    boostRate:1.12
+  }
+];
+
+const racers=profiles.map((profile,i)=>({
+  ...profile,
+  id:i,
+
+  car:createCar(
+    profile.color,
+    profile.name
+  ),
+
+  distance:0,
+  speed:0,
+  lane:0,
+  lateral:0,
+
+  nitro:100,
+  boosting:false,
+  drifting:false,
+
+  magicTime:0,
+  padCooldown:0,
+
+  aiBoost:0,
+  aiThink:0,
+  targetLane:0,
+  targetSpeed:0,
+
+  finished:false,
+  finishTime:0
+}));
+
+const player=racers[0];
+
+let difficulty=.94;
+
+let state="menu";
+let beforePause="racing";
+
+let elapsed=0;
+let countdown=3.5;
+
+let raceTime=0;
+let finishDelay=0;
+
+let menuTime=0;
+
+let currentZone=-1;
+let zoneTimer=0;
+
+let cameraReady=false;
+
+const controls={
+  up:false,
+  down:false,
+  left:false,
+  right:false,
+  boost:false,
+  drift:false
+};
+
+function resetGrid(){
+  racers.forEach((r,i)=>{
+    r.distance=-4-Math.floor(i/2)*6.3;
+
+    r.lane=i%2===0?-3.04:3.04;
+
+    r.targetLane=r.lane;
+
+    r.speed=0;
+    r.lateral=0;
+    r.targetSpeed=0;
+
+    r.nitro=100;
+    r.boosting=false;
+    r.drifting=false;
+
+    r.finished=false;
+    r.finishTime=0;
+
+    r.aiBoost=0;
+    r.aiThink=0;
+
+    r.magicTime=0;
+    r.padCooldown=0;
+
+    r.car.nameTag.visible=i!==0;
+  });
+
+  cameraReady=false;
+
+  elapsed=0;
+  raceTime=0;
+  finishDelay=0;
+
+  countdown=3.5;
+
+  currentZone=-1;
+  zoneTimer=0;
+
+  resetCoins();
+}
+
+resetGrid();
+
+// ==========================================================
+// AI RACING SYSTEM
+// ==========================================================
+
+function relativeDistance(a,b){
+  return (
+    (
+      (b-a+LENGTH*.5)%LENGTH
+    )+LENGTH
+  )%LENGTH-LENGTH*.5;
+}
+
+function aiControls(r,dt){
+  r.aiThink-=dt;
+  r.aiBoost=Math.max(0,r.aiBoost-dt);
+
+  if(r.aiThink<=0){
+    r.aiThink=random(
+      .17-LEVEL.progress*.095,
+      .28-LEVEL.progress*.13
+    );
+
+    const c1=curvature(r.distance+12);
+    const c2=curvature(r.distance+37);
+
+    const bend=Math.max(
+      Math.abs(c1),
+      Math.abs(c2)
+    );
+
+    const cornerSpeed=
+      r.top*difficulty*
+      clamp(
+        1.1-bend*9/r.skill,
+        .54,1
+      );
+
+    r.targetSpeed=cornerSpeed;
+
+    // Prefer the inside of a corner.
+
+    let ideal=clamp(
+      c1*110,-4.9,4.9
+    );
+
+    ideal+=sin(
+      elapsed*.64+r.id*1.7
+    )*(
+      1.45-LEVEL.progress*1.05
+    );
+
+    if(r.name==="Ghost"){
+      ideal+=sin(elapsed*1.48)*1.95;
+    }
+
+    // Consider approaching magical boost pads.
+
+    for(const pad of pads){
+      const gap=relativeDistance(
+        r.distance,pad.distance
+      );
+
+      if(gap>8&&gap<35){
+        ideal=mix(
+          ideal,pad.lane,.55
+        );
+      }
+    }
+
+    const candidates=[
+      -6,-3,0,3,6,
+      ideal,r.lane
+    ];
+
+    let bestScore=-Infinity;
+    let bestLane=r.lane;
+
+    for(const target of candidates){
+      const lane=clamp(target,-6.8,6.8);
+
+      let score=
+        -Math.abs(lane-ideal)*.74
+        -Math.abs(lane-r.lane)*.29;
+
+      for(const other of racers){
+        if(other===r||other.finished)continue;
+
+        const gap=relativeDistance(
+          r.distance,
+          other.distance
+        );
+
+        if(gap<-5||gap>27)continue;
+
+        const side=Math.abs(
+          lane-other.lane
+        );
+
+        if(side<2.85){
+          score-=
+            (2.85-side)*
+            (gap<9?9:3.6);
+        }
+
+        if(
+          gap>0&&gap<12&&
+          Math.abs(r.lane-other.lane)<2.5
+        ){
+          score+=
+            Math.min(side,4)*
+            r.aggression;
+        }
+      }
+
+      const error=
+        .55-LEVEL.progress*.43;
+
+      score+=random(-error,error);
+
+      if(score>bestScore){
+        bestScore=score;
+        bestLane=lane;
+      }
+    }
+
+    r.targetLane=bestLane;
+
+    // AI uses nitro on straights.
+
+    if(
+      r.speed>29&&
+      bend<.013&&
+      r.nitro>34&&
+      r.aiBoost<=0&&
+      random()<.14*r.boostRate
+    ){
+      r.aiBoost=random(.8,2.25);
+    }
+  }
+
+  const laneError=r.targetLane-r.lane;
+
+  const steering=clamp(
+    laneError*.47-r.lateral*.083,
+    -1,1
+  );
+
+  let brake=r.speed>r.targetSpeed+3;
+
+  // Brake if a nearby car blocks the chosen lane.
+
+  for(const other of racers){
+    if(other===r||other.finished)continue;
+
+    const gap=relativeDistance(
+      r.distance,
+      other.distance
+    );
+
+    if(
+      gap>0&&gap<6.3&&
+      Math.abs(r.lane-other.lane)<2.26&&
+      other.speed<r.speed
+    ){
+      brake=true;
+    }
+  }
+
+  return{
+    steering,
+    gas:r.speed<r.targetSpeed||r.aiBoost>0,
+    brake,
+    boost:r.aiBoost>0&&!brake,
+    drift:
+      Math.abs(curvature(r.distance))>.016&&
+      Math.abs(steering)>.37&&
+      r.speed>24
+  };
+}
+
+// ==========================================================
+// DRIVING PHYSICS
+// ==========================================================
+
+function drive(r,dt){
+  if(r.finished)return;
+
+  const human=r.id===0;
+
+  const action=human?{
+    steering:
+      Number(controls.right)-
+      Number(controls.left),
+
+    gas:controls.up,
+    brake:controls.down,
+    boost:controls.boost,
+    drift:controls.drift
+  }:aiControls(r,dt);
+
+  const offRoad=Math.abs(r.lane)>7.7;
+
+  const bend=curvature(r.distance);
+
+  r.magicTime=Math.max(
+    0,r.magicTime-dt
+  );
+
+  r.padCooldown=Math.max(
+    0,r.padCooldown-dt
+  );
+
+  r.drifting=
+    action.drift&&
+    r.speed>14&&
+    Math.abs(action.steering)>.1;
+
+  const useNitro=
+    action.boost&&
+    r.nitro>1&&
+    r.speed>7&&
+    !offRoad;
+
+  r.boosting=useNitro||r.magicTime>0;
+
+  if(action.gas){
+    r.speed+=(
+      human?19.5:21*difficulty
+    )*dt;
+  }else{
+    r.speed-=5.8*dt;
+  }
+
+  if(action.brake){
+    r.speed-=37*dt;
+  }
+
+  if(useNitro){
+    r.nitro-=31*dt;
+    r.speed+=27*dt;
+  }else{
+    r.nitro+=(
+      r.drifting?17:5.2
+    )*dt;
+  }
+
+  if(r.magicTime>0){
+    r.speed+=37*dt;
+  }
+
+  if(offRoad){
+    r.speed-=29*dt;
+  }
+
+  if(r.drifting){
+    r.speed-=3.6*dt;
+  }
+
+  r.nitro=clamp(r.nitro,0,100);
+
+  let maximum=human
+    ?50
+    :r.top*difficulty;
+
+  if(r.boosting){
+    maximum+=19;
+  }
+
+  if(r.speed>maximum){
+
+    // Counter acceleration above the normal limit
+    // while retaining a smooth post-nitro slowdown.
+
+    r.speed=Math.max(
+      maximum,
+      r.speed-45*dt
+    );
+
+  }
+
+  r.speed=clamp(r.speed,0,72);
+
+  // Lateral handling.
+
+  const targetLateral=
+    action.steering*
+    (r.drifting?15.5:11.4)*
+    clamp(r.speed/12,0,1);
+
+  // Special world surface handling.
+
+  let grip=1;
+
+  switch(LEVEL.worldIndex){
+
+    case 3:
+
+      // Frozen and slippery.
+
+      grip=.69;
+
+      break;
+
+    case 4:
+
+      // Sandy surface.
+
+      grip=.89;
+
+      break;
+
+    case 5:
+
+      // Volcanic surface.
+
+      grip=.95;
+
+      break;
+
+    case 7:
+
+      // Wet ocean highway.
+
+      grip=.82;
+
+      break;
+
+    case 9:
+
+      // Low-gravity celestial road.
+
+      grip=.87;
+
+      break;
+
+  }
+
+  r.lateral+=(
+    targetLateral-r.lateral
+  )*dt*(r.drifting?3.5:8)*grip;
+
+  // Centrifugal force.
+
+  const outward=
+    -bend*r.speed*r.speed*
+    (r.drifting?.078:.11)*
+    LEVEL.cornerForce;
+
+  r.lane+=(
+    r.lateral+outward
+  )*dt;
+
+  // Barrier collisions.
+
+  if(Math.abs(r.lane)>8.95){
+    if(human){
+      // Return to the track center, five meters before impact.
+      r.distance=Math.max(-4,r.distance-5);
+      r.lane=0;
+      r.lateral=0;
+      r.speed=18;
+      r.magicTime=0;
+      r.boosting=false;
+
+      // Snap the camera to the reset position.
+      cameraReady=false;
+    }else{
+      r.lane=Math.sign(r.lane)*8.7;
+      r.lateral*=-.3;
+      r.speed*=.92;
+    }
+  }
+
+  r.distance+=r.speed*dt;
+
+  // Magical acceleration zones.
+
+  if(r.padCooldown<=0){
+    for(const pad of pads){
+      const gap=Math.abs(
+        relativeDistance(
+          r.distance,pad.distance
+        )
+      );
+
+      if(
+        gap<3.9&&
+        Math.abs(r.lane-pad.lane)<pad.width*.55
+      ){
+        r.magicTime=1.36;
+
+        r.padCooldown=2;
+
+        r.nitro=Math.min(
+          100,r.nitro+17
+        );
+
+        if(human){
+          chime();
+        }
+
+        break;
+      }
+    }
+  }
+
+  if(r.distance>=FINISH){
+    r.distance=FINISH;
+
+    r.finished=true;
+    r.finishTime=raceTime;
+    r.speed=0;
+
+    r.boosting=false;
+    r.drifting=false;
+
+    if(human){
+      finishDelay=2.35;
+
+      saveBest(r.finishTime);
+
+      chime();
+    }
+  }
+}
+
+// ==========================================================
+// CAR COLLISIONS
+// ==========================================================
+
+function collisions(){
+  for(let i=0;i<racers.length;i++){
+    for(let j=i+1;j<racers.length;j++){
+      const a=racers[i];
+      const b=racers[j];
+
+      if(a.finished||b.finished)continue;
+
+      const gap=relativeDistance(
+        a.distance,b.distance
+      );
+
+      const side=a.lane-b.lane;
+
+      if(
+        Math.abs(gap)<4.03&&
+        Math.abs(side)<2.25
+      ){
+        const overlap=2.25-Math.abs(side);
+
+        const direction=side>=0?1:-1;
+
+        a.lane=clamp(
+          a.lane+direction*overlap*.5,
+          -8.95,8.95
+        );
+
+        b.lane=clamp(
+          b.lane-direction*overlap*.5,
+          -8.95,8.95
+        );
+
+        a.lateral+=direction*.42;
+        b.lateral-=direction*.42;
+
+        if(gap>0&&a.speed>b.speed){
+          const difference=a.speed-b.speed;
+
+          a.speed-=difference*.45;
+          b.speed+=difference*.12;
+        }
+
+        if(gap<0&&b.speed>a.speed){
+          const difference=b.speed-a.speed;
+
+          b.speed-=difference*.45;
+          a.speed+=difference*.12;
+        }
+      }
+    }
+  }
+}
+
+// ==========================================================
+// RANKINGS
+// ==========================================================
+
+function ranking(){
+  return [...racers].sort((a,b)=>{
+    if(a.finished&&b.finished){
+      return a.finishTime-b.finishTime;
+    }
+
+    if(a.finished)return -1;
+    if(b.finished)return 1;
+
+    return b.distance-a.distance;
+  });
+}
+
+function formatTime(t){
+  const mins=Math.floor(t/60);
+
+  const secs=(t%60).toFixed(2);
+
+  return String(mins).padStart(2,"0")+
+    ":"+
+    secs.padStart(5,"0");
+}
+
+function colorHex(n){
+  return "#"+n.toString(16).padStart(6,"0");
+}
+
+// ==========================================================
+// LOCAL RECORDS
+// ==========================================================
+
+function bestKey(){
+  return "aether-v3-best-level-"+selectedLevel;
+}
+
+function readBest(){
+  try{
+    return Number(
+      localStorage.getItem(bestKey())
+    )||0;
+  }catch{
+    return 0;
+  }
+}
+
+function showBest(){
+
+  const best=readBest();
+
+  $("best").textContent=best
+
+    ?"🏆 LEVEL "+selectedLevel+
+      " BEST: "+formatTime(best)
+
+    :"🏁 Set your first record on this circuit!";
+
+}
+
+function saveBest(time){
+  const last=readBest();
+
+  if(!last||time<last){
+    try{
+      localStorage.setItem(
+        bestKey(),String(time)
+      );
+    }catch{}
+  }
+}
+
+showBest();
+
+// ==========================================================
+// MINIMAP
+// ==========================================================
+
+const map=$("map");
+const mapContext=map.getContext("2d");
+
+const mapBackground=document.createElement("canvas");
+
+mapBackground.width=240;
+mapBackground.height=240;
+
+const mapBase=mapBackground.getContext("2d");
+
+// ==========================================================
+// AUTOMATIC MINIMAP SCALING
+// ==========================================================
+
+let mapRadius=1;
+
+for(const s of samples){
+
+  mapRadius=Math.max(
+    mapRadius,
+    Math.hypot(
+      s.center.x,
+      s.center.z
+    )
+  );
+
+}
+
+const mapScale=100/(mapRadius+11);
+
+function mapPoint(d,lane=0){
+
+  const p=track(d,lane).point;
+
+  return{
+
+    x:120+p.x*mapScale,
+
+    y:120+p.z*mapScale
+
+  };
+
+}
+
+mapBase.beginPath();
+
+for(let i=0;i<=300;i++){
+  const p=mapPoint(
+    i/300*LENGTH
+  );
+
+  if(i===0){
+    mapBase.moveTo(p.x,p.y);
+  }else{
+    mapBase.lineTo(p.x,p.y);
+  }
+}
+
+mapBase.lineWidth=13;
+mapBase.strokeStyle="#ffffff8c";
+mapBase.stroke();
+
+mapBase.lineWidth=8;
+mapBase.strokeStyle="#47446f";
+mapBase.stroke();
+
+const finishPoint=mapPoint(0);
+
+mapBase.fillStyle="#fff8c7";
+
+mapBase.fillRect(
+  finishPoint.x-3,
+  finishPoint.y-7,
+  6,14
+);
+
+function drawMap(){
+  mapContext.clearRect(0,0,240,240);
+
+  mapContext.drawImage(
+    mapBackground,0,0
+  );
+
+  for(let i=racers.length-1;i>=0;i--){
+    const r=racers[i];
+
+    const p=mapPoint(
+      r.distance,r.lane
+    );
+
+    mapContext.beginPath();
+
+    mapContext.arc(
+      p.x,p.y,
+      r.id===0?7.6:5.3,
+      0,TAU
+    );
+
+    mapContext.fillStyle=colorHex(r.color);
+
+    mapContext.fill();
+
+    mapContext.lineWidth=r.id===0?3:1.6;
+
+    mapContext.strokeStyle="#ffffff";
+
+    mapContext.stroke();
+  }
+}
+
+// ==========================================================
+// USER INTERFACE
+// ==========================================================
+
+const worldZones=[
+
+  [
+    "CLOUD GATE",
+    "RAINBOW BRIDGE",
+    "WIND VALLEY",
+    "GOLDEN SKY",
+    "SUNRISE TOWER",
+    "SKY CASTLE"
+  ],
+
+  [
+    "FAIRY GARDEN",
+    "MUSHROOM FOREST",
+    "EMERALD RIVER",
+    "THE ANCIENT TREE",
+    "ELVEN VILLAGE",
+    "FOREST THRONE"
+  ],
+
+  [
+    "CRYSTAL GATE",
+    "SAPPHIRE FALLS",
+    "DIAMOND HILLS",
+    "PRISM VALLEY",
+    "AMETHYST RIDGE",
+    "CRYSTAL PALACE"
+  ],
+
+  [
+    "FROST GATE",
+    "SNOW VALLEY",
+    "GLACIER BRIDGE",
+    "ICE CANYON",
+    "BLIZZARD PEAK",
+    "FROZEN CASTLE"
+  ],
+
+  [
+    "SUNSTONE GATE",
+    "GOLDEN DUNES",
+    "ANCIENT OASIS",
+    "PYRAMID PASS",
+    "SANDSTORM RIDGE",
+    "PHARAOH'S PALACE"
+  ],
+
+  [
+    "EMBER GATE",
+    "LAVA FALLS",
+    "MAGMA CANYON",
+    "BURNING BRIDGE",
+    "INFERNO PASS",
+    "VOLCANO THRONE"
+  ],
+
+  [
+    "GHOST GATE",
+    "HAUNTED WOODS",
+    "PHANTOM BRIDGE",
+    "MIDNIGHT VALLEY",
+    "SHADOW TOWER",
+    "DARK CASTLE"
+  ],
+
+  [
+    "CORAL GATE",
+    "MERMAID REEF",
+    "OCEAN BRIDGE",
+    "LEVIATHAN PASS",
+    "ATLANTIS ROAD",
+    "NEPTUNE'S PALACE"
+  ],
+
+  [
+    "DRAGON GATE",
+    "WYVERN VALLEY",
+    "FIREWING PASS",
+    "THUNDER MOUNTAIN",
+    "DRAGON TEMPLE",
+    "EMPEROR'S THRONE"
+  ],
+
+  [
+    "STAR GATE",
+    "NEBULA BRIDGE",
+    "GALAXY VALLEY",
+    "ORBITAL PASS",
+    "INFINITY ROAD",
+    "AETHER THRONE"
+  ]
+
+];
+
+const zones=worldZones[LEVEL.worldIndex];
+
+let hudTimer=0;
+
+function updateHUD(dt){
+  hudTimer-=dt;
+
+  $("levelHud").textContent=
+    "LV "+currentLevel+" / "+TOTAL_LEVELS+" "+
+    WORLD.icon;
+
+  $("speed").textContent=
+    Math.round(player.speed*3.6);
+
+  $("nitro").style.width=
+    player.nitro+"%";
+
+  $("timer").textContent=
+    formatTime(
+      player.finished
+        ?player.finishTime
+        :raceTime
+    );
+
+  $("effect").style.opacity=
+    player.boosting?.86:0;
+
+  $("message").textContent=
+    player.magicTime>0
+      ?"✦ MAGIC SPEED!"
+      :player.boosting
+        ?"NITRO BOOST"
+        :player.drifting
+          ?"DRIFT + NITRO"
+          :Math.abs(player.lane)>7.7
+            ?"OFF ROAD!"
+            :"";
+
+  if(state==="countdown"){
+    $("countdown").textContent=
+      countdown>3
+        ?"READY"
+        :Math.ceil(countdown);
+  }
+  else if(player.finished){
+    $("countdown").textContent="FINISH!";
+  }
+  else if(raceTime<.95){
+    $("countdown").textContent="GO!";
+  }
+  else{
+    $("countdown").textContent="";
+  }
+
+  const zone=Math.floor(
+    wrap(Math.max(0,player.distance))/
+    LENGTH*zones.length
+  );
+
+  if(zone!==currentZone&&state==="racing"){
+    currentZone=zone;
+
+    zoneTimer=2.5;
+
+    $("zone").textContent=zones[zone];
+  }
+
+  zoneTimer=Math.max(0,zoneTimer-dt);
+
+  $("zone").style.opacity=
+    Math.min(1,zoneTimer*2);
+
+  if(hudTimer>0)return;
+
+  hudTimer=.1;
+
+  const ordered=ranking();
+
+  const place=ordered.indexOf(player)+1;
+
+  $("position").textContent=
+    place+" / 8";
+
+  const lap=clamp(
+    Math.floor(player.distance/LENGTH)+1,
+    1,LAPS
+  );
+
+  $("lap").textContent=
+    "LAP "+lap+" / "+LAPS;
+
+  $("leaderboard").innerHTML=
+    ordered.map((r,i)=>`
+      <div class="leader ${r.id===0?"me":""}">
+        <span>${i+1}</span>
+        <span class="dot"
+          style="background:${colorHex(r.color)}">
+        </span>
+        <span>${r.name}</span>
+        ${r.finished?"✓":""}
+      </div>
+    `).join("");
+
+  drawMap();
+}
+
+// ==========================================================
+// CAR ANIMATION
+// ==========================================================
+
+function renderCar(r,dt){
+  const car=r.car;
+
+  const road=track(
+    r.distance,r.lane
+  );
+
+  car.root.position.copy(road.point);
+
+  car.root.position.y=.025;
+
+  car.root.rotation.y=
+    road.yaw-
+    r.lateral*(r.drifting?.041:.014);
+
+  car.body.rotation.z=
+    r.lateral*.009;
+
+  car.body.position.y=
+    sin(elapsed*21+r.id)*
+    .014*
+    Math.min(1,r.speed/20);
+
+  for(const wheel of car.wheels){
+    wheel.rotation.x+=dt*r.speed/.43;
+  }
+
+  for(const effect of car.flames){
+    effect.flame.visible=r.boosting;
+
+    effect.aura.visible=r.boosting;
+
+    effect.flame.scale.y=
+      1.41+.31*sin(elapsed*57);
+  }
+
+  car.nameTag.visible=
+    r.id!==0&&
+    Math.abs(
+      relativeDistance(
+        player.distance,r.distance
+      )
+    )<62;
+}
+
+// ==========================================================
+// CAMERA
+// ==========================================================
+
+const cameraTarget=V();
+
+function followCamera(dt){
+  const road=track(
+    player.distance,
+    player.lane
+  );
+
+  const desired=road.point.clone();
+
+  desired.addScaledVector(
+    road.forward,
+    -9.4-player.speed*.038
+  );
+
+  desired.y=4.78+player.speed*.014;
+
+  const ahead=track(
+    player.distance+7.8,
+    player.lane*.68
+  ).point;
+
+  ahead.y=1.18;
+
+  if(!cameraReady){
+    camera.position.copy(desired);
+    cameraTarget.copy(ahead);
+
+    cameraReady=true;
+  }
+
+  camera.position.lerp(
+    desired,
+    1-Math.exp(-11*dt)
+  );
+
+  cameraTarget.lerp(
+    ahead,
+    1-Math.exp(-15*dt)
+  );
+
+  camera.lookAt(cameraTarget);
+
+  const targetFov=
+    59+
+    player.speed*.15+
+    (player.boosting?8:0);
+
+  camera.fov+=(
+    targetFov-camera.fov
+  )*(1-Math.exp(-7*dt));
+
+  camera.updateProjectionMatrix();
+}
+
+function menuCamera(){
+  const base=track(0);
+
+  const angle=menuTime*.19;
+
+  camera.position.set(
+    base.point.x+
+      cos(angle)*18,
+    10+sin(angle*.7)*3,
+    base.point.z+
+      sin(angle)*18
+  );
+
+  camera.lookAt(
+    base.point.x,
+    2.1,
+    base.point.z
+  );
+
+  camera.fov=54;
+
+  camera.updateProjectionMatrix();
+}
+
+// ==========================================================
+// ENGINE SOUND
+// ==========================================================
+
+let audio=null;
+let engine=null;
+let engineGain=null;
+let soundEnabled=true;
+
+function initAudio(){
+  if(audio){
+    audio.resume();
+    return;
+  }
+
+  const AC=window.AudioContext||
+    window.webkitAudioContext;
+
+  if(!AC)return;
+
+  audio=new AC();
+
+  engine=audio.createOscillator();
+  engine.type="sawtooth";
+
+  const filter=audio.createBiquadFilter();
+
+  filter.type="lowpass";
+  filter.frequency.value=570;
+
+  engineGain=audio.createGain();
+
+  engineGain.gain.value=.0001;
+
+  engine.connect(filter);
+  filter.connect(engineGain);
+  engineGain.connect(audio.destination);
+
+  engine.start();
+}
+
+function tone(freq,duration=.25,volume=.08){
+  if(!audio||!soundEnabled)return;
+
+  const oscillator=audio.createOscillator();
+
+  const gain=audio.createGain();
+
+  const now=audio.currentTime;
+
+  oscillator.frequency.value=freq;
+
+  gain.gain.setValueAtTime(
+    .0001,now
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    volume,now+.018
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    .0001,now+duration
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+
+  oscillator.start(now);
+  oscillator.stop(now+duration+.05);
+}
+
+function chime(){
+  tone(659.25,.6,.08);
+  tone(987.77,.9,.055);
+}
+
+function updateAudio(){
+  if(!audio)return;
+
+  const active=
+    state==="racing"&&
+    !player.finished&&
+    soundEnabled;
+
+  engine.frequency.setTargetAtTime(
+    44+
+    player.speed*3.26+
+    (player.boosting?33:0),
+    audio.currentTime,
+    .075
+  );
+
+  engineGain.gain.setTargetAtTime(
+    active?.031+player.speed*.0006:.0001,
+    audio.currentTime,
+    .1
+  );
+}
+
+// ==========================================================
+// GAME STATES
+// ==========================================================
+
+function clearControls(){
+  for(const key of Object.keys(controls)){
+    controls[key]=false;
+  }
+}
+
+function showTouch(){
+  $("touch").style.display=
+    matchMedia("(pointer:coarse)").matches
+      ?"flex":"none";
+}
+
+function startGame(){
+  initAudio();
+
+  difficulty=LEVEL.aiMultiplier;
+
+  racers.forEach((r,i)=>{
+
+    if(i===0)return;
+
+    const original=profiles[i];
+
+    r.skill=
+      original.skill*
+      LEVEL.aiSkill;
+
+    r.aggression=
+      original.aggression*
+      (.83+LEVEL.progress*.43);
+
+    r.boostRate=
+      original.boostRate*
+      LEVEL.aiBoost;
+
+  });
+
+  clearControls();
+  resetGrid();
+
+  state="countdown";
+
+  $("menu").style.display="none";
+
+  $("results").style.display="none";
+
+  $("pauseMenu").style.display="none";
+
+  $("hud").style.display="block";
+
+  $("zone").textContent="";
+
+  showTouch();
+
+  tone(440);
+}
+
+function pauseGame(){
+  if(
+    state!=="racing"&&
+    state!=="countdown"
+  )return;
+
+  beforePause=state;
+
+  state="paused";
+
+  clearControls();
+
+  $("pauseMenu").style.display="flex";
+
+  $("touch").style.display="none";
+}
+
+function resumeGame(){
+  if(state!=="paused")return;
+
+  state=beforePause;
+
+  $("pauseMenu").style.display="none";
+
+  showTouch();
+}
+
+function mainMenu(){
+
+  state="menu";
+
+  clearControls();
+
+  resetGrid();
+
+  $("menu").style.display="flex";
+
+  $("pauseMenu").style.display="none";
+
+  $("results").style.display="none";
+
+  $("hud").style.display="none";
+
+  $("touch").style.display="none";
+
+  $("effect").style.opacity=0;
+
+  selectedLevel=campaign.unlocked;
+
+  displayedWorld=Math.floor(
+    (selectedLevel-1)/2
+  );
+
+  refreshLevelMenu();
+
+}
+
+// ==========================================================
+// CHAMPIONSHIP RESULTS
+// ==========================================================
+
+function finishGame(){
+
+  state="results";
+
+  $("hud").style.display="none";
+
+  $("touch").style.display="none";
+
+  $("results").style.display="flex";
+
+  $("effect").style.opacity=0;
+
+  const ordered=ranking();
+
+  const place=ordered.indexOf(player)+1;
+
+  const qualified=place<=LEVEL.qualify;
+
+  let earnedStars=0;
+
+  if(qualified){
+
+    if(place===1){
+
+      earnedStars=3;
+
+    }else if(place===2){
+
+      earnedStars=2;
+
+    }else{
+
+      earnedStars=1;
+
+    }
+
+  }
+
+  const previousUnlocked=
+    campaign.unlocked;
+
+  if(qualified){
+
+    campaign.stars[currentLevel-1]=
+      Math.max(
+
+        campaign.stars[currentLevel-1],
+
+        earnedStars
+
+      );
+
+    campaign.unlocked=Math.max(
+
+      campaign.unlocked,
+
+      Math.min(
+        TOTAL_LEVELS,
+        currentLevel+1
+      )
+
+    );
+
+    saveChampionship();
+
+  }
+
+  const newUnlock=
+    campaign.unlocked>previousUnlocked;
+
+  $("resultCircuit").textContent=
+    "LEVEL "+currentLevel+
+    " · "+LEVEL.name;
+
+  $("resultStars").textContent=
+    starText(earnedStars);
+
+  if(currentLevel===TOTAL_LEVELS&&place===1){
+
+    $("resultTitle").textContent=
+      "WORLD CHAMPION!";
+
+  }else{
+
+    $("resultTitle").textContent=
+
+      place===1
+
+        ?"CHAMPION!"
+
+        :place===2
+
+          ?"2ND PLACE"
+
+          :place===3
+
+            ?"3RD PLACE"
+
+            :"PLACE "+place;
+
+  }
+
+  const next=$("nextLevel");
+
+  next.style.display="none";
+
+  if(qualified){
+
+    $("unlockMessage").style.color=
+      "#72f6c8";
+
+    if(currentLevel===TOTAL_LEVELS){
+
+      const stars=campaign.stars.reduce(
+        (sum,n)=>sum+n,0
+      );
+
+      $("unlockMessage").innerHTML=`
+
+        👑 ALL 20 LEVELS COMPLETED!
+
+        <br>
+
+        You are the champion of all 10 fantasy worlds!
+
+        <br>
+
+        ⭐ ${stars} / 60 Championship Stars
+
+      `;
+
+      chime();
+
+      tone(1318,.9,.07);
+
+    }else{
+
+      const upcoming=getLevelConfig(
+        currentLevel+1
+      );
+
+      if(currentLevel%2===0){
+
+        $("unlockMessage").innerHTML=`
+
+          ${newUnlock
+            ?"🌍 NEW WORLD UNLOCKED!"
+            :"🌍 NEXT WORLD"}
+
+          <br>
+
+          ${upcoming.world.icon}
+          ${upcoming.world.name}
+
+          <br>
+
+          Level ${currentLevel+1}
+          — ${upcoming.name}
+
+        `;
+
+      }else{
+
+        $("unlockMessage").innerHTML=`
+
+          ${newUnlock
+            ?"🔓 LEVEL UNLOCKED!"
+            :"🏆 LEVEL COMPLETED!"}
+
+          <br>
+
+          Next: ${upcoming.name}
+
+        `;
+
+      }
+
+      next.style.display="block";
+
+      next.textContent=
+        "LEVEL "+(currentLevel+1)+" ➜";
+
+      chime();
+
+    }
+
+  }else{
+
+    $("unlockMessage").style.color=
+      "#ff998a";
+
+    $("unlockMessage").innerHTML=`
+
+      LEVEL NOT QUALIFIED
+
+      <br>
+
+      ${LEVEL.qualify===1
+
+        ?"Finish in 1st place to win!"
+
+        :"Finish in the top "+
+          LEVEL.qualify+
+          " to unlock the next level."}
+
+    `;
+
+  }
+
+  $("resultList").innerHTML=
+
+    ordered.map((r,i)=>`
+
+      <div class="resultRow ${r.id===0?"me":""}">
+
+        <strong>
+
+          ${i===0?"🥇":
+            i===1?"🥈":
+            i===2?"🥉":i+1+"."}
+
+        </strong>
+
+        <span
+          class="dot"
+          style="background:${colorHex(r.color)}">
+        </span>
+
+        ${r.name}
+
+        <span style="margin-left:auto">
+
+          ${
+
+            r.finished
+
+              ?formatTime(r.finishTime)
+
+              :Math.round(
+                clamp(
+                  r.distance/FINISH*100,
+                  0,100
+                )
+              )+"%"
+
+          }
+
+        </span>
+
+      </div>
+
+    `).join("");
+
+  clearControls();
+
+  refreshLevelMenu();
+
+}
+
+$("start").onclick=startGame;
+$("again").onclick=startGame;
+$("restart").onclick=startGame;
+
+$("pauseButton").onclick=pauseGame;
+$("resume").onclick=resumeGame;
+
+$("home").onclick=mainMenu;
+$("quit").onclick=mainMenu;
+
+$("soundButton").onclick=()=>{
+  soundEnabled=!soundEnabled;
+
+  $("soundButton").textContent=
+    soundEnabled?"♫":"×";
+};
+
+$("fullButton").onclick=()=>{
+  if(!document.fullscreenElement){
+    document.documentElement
+      .requestFullscreen?.();
+  }else{
+    document.exitFullscreen?.();
+  }
+};
+
+// ==========================================================
+// COLOR CUSTOMIZATION
+// ==========================================================
+
+const playerColors=[
+  0xf13d47,
+  0x328eff,
+  0xffc62d,
+  0x3add88,
+  0xb35cff,
+  0xff72ba,
+  0xffffff
+];
+
+playerColors.forEach((color,i)=>{
+  const button=document.createElement("button");
+
+  button.className=
+    "color"+(i===0?" selected":"");
+
+  button.style.background=colorHex(color);
+
+  button.onclick=()=>{
+    player.color=color;
+
+    player.car.paint.color.set(color);
+
+    document.querySelectorAll(".color")
+      .forEach(b=>{
+        b.classList.remove("selected");
+      });
+
+    button.classList.add("selected");
+  };
+
+  $("carColors").appendChild(button);
+});
+
+// ==========================================================
+// INPUT SYSTEM
+// ==========================================================
+
+const bindings={
+  KeyW:"up",
+  ArrowUp:"up",
+
+  KeyS:"down",
+  ArrowDown:"down",
+
+  KeyA:"left",
+  ArrowLeft:"left",
+
+  KeyD:"right",
+  ArrowRight:"right",
+
+  ShiftLeft:"boost",
+  ShiftRight:"boost",
+
+  Space:"drift"
+};
+
+window.addEventListener("keydown",event=>{
+  if(
+    event.code==="KeyP"||
+    event.code==="Escape"
+  ){
+    if(event.repeat)return;
+
+    if(state==="paused"){
+      resumeGame();
+    }else{
+      pauseGame();
+    }
+
+    return;
+  }
+
+  if(event.code==="KeyR"&&!event.repeat){
+    if(
+      state==="racing"||
+      state==="paused"
+    ){
+      startGame();
+    }
+
+    return;
+  }
+
+  const key=bindings[event.code];
+
+  if(
+    !key||
+    !["countdown","racing"].includes(state)
+  )return;
+
+  event.preventDefault();
+
+  controls[key]=true;
+});
+
+window.addEventListener("keyup",event=>{
+  const key=bindings[event.code];
+
+  if(key){
+    controls[key]=false;
+  }
+});
+
+document.querySelectorAll("[data-key]")
+  .forEach(button=>{
+    const key=button.dataset.key;
+
+    button.addEventListener(
+      "pointerdown",event=>{
+        event.preventDefault();
+
+        button.setPointerCapture(
+          event.pointerId
+        );
+
+        controls[key]=true;
+      }
+    );
+
+    const release=()=>{
+      controls[key]=false;
+    };
+
+    button.addEventListener(
+      "pointerup",release
+    );
+
+    button.addEventListener(
+      "pointercancel",release
+    );
+
+    button.addEventListener(
+      "lostpointercapture",release
+    );
+  });
+
+window.addEventListener("blur",()=>{
+  clearControls();
+
+  if(state==="racing"){
+    pauseGame();
+  }
+});
+
+document.addEventListener(
+  "visibilitychange",()=>{
+    if(document.hidden){
+      pauseGame();
+    }
+  }
+);
+
+// ==========================================================
+// SIMULATION
+// ==========================================================
+
+function simulate(dt){
+  if(state==="countdown"){
+    const previous=Math.ceil(countdown);
+
+    countdown-=dt;
+
+    const next=Math.ceil(countdown);
+
+    if(next!==previous&&next>0){
+      tone(470,.19);
+    }
+
+    if(countdown<=0){
+      state="racing";
+
+      raceTime=0;
+
+      tone(880,.46,.11);
+    }
+
+    return;
+  }
+
+  if(state!=="racing")return;
+
+  elapsed+=dt;
+  raceTime+=dt;
+
+  for(const r of racers){
+    drive(r,dt);
+  }
+
+  collisions();
+  collectCoins();
+
+  if(player.finished){
+    finishDelay-=dt;
+
+    if(finishDelay<=0){
+      finishGame();
+    }
+  }
+}
+
+// ==========================================================
+// ANIMATED WORLD
+// ==========================================================
+
+function animateWorld(time){
+  animateWeather(time);
+
+  const dragonSpeed=
+    .092+LEVEL.progress*.075;
+
+  const dragonRadius=
+    68+LEVEL.progress*23;
+
+  dragon.position.set(
+
+    dragonRadius*cos(
+      time*dragonSpeed
+    ),
+
+    31+
+    sin(time*.74)*8+
+    cos(time*.31)*4,
+
+    dragonRadius*sin(
+      time*dragonSpeed
+    )
+
+  );
+
+  dragon.rotation.y=
+    -time*dragonSpeed;
+
+  // Bigger dragons in later worlds.
+
+  const dragonScale=
+
+    currentLevel===TOTAL_LEVELS
+
+      ?3
+
+      :LEVEL.worldIndex===8
+
+        ?2.1
+
+        :LEVEL.isBoss
+
+          ?1.5
+
+          :1;
+
+  dragon.scale.setScalar(
+    dragonScale
+  );
+
+  for(const w of dragonWings){
+    w.wing.rotation.z=
+      w.side*(.2+sin(time*3.9)*.45);
+  }
+
+  for(let i=0;i<magicCount;i++){
+    const b=particleBase[i];
+
+    particlePositions[i*3+1]=
+      b.y+sin(time*1.6+b.phase)*.72;
+  }
+
+  particlesGeo.attributes.position
+    .needsUpdate=true;
+}
+
+// ==========================================================
+// MAIN LOOP
+// ==========================================================
+
+let previous=performance.now();
+
+let accumulator=0;
+
+const STEP=1/60;
+
+let worldTime=0;
+
+function animate(now){
+  requestAnimationFrame(animate);
+
+  const dt=Math.min(
+    .1,
+    (now-previous)/1000
+  );
+
+  previous=now;
+
+  if(state!=="paused"){
+    worldTime+=dt;
+
+    animateWorld(worldTime);
+    updateCoins(dt,worldTime);
+  }
+
+  if(
+    state==="racing"||
+    state==="countdown"
+  ){
+    accumulator+=dt;
+
+    while(accumulator>=STEP){
+      simulate(STEP);
+
+      accumulator-=STEP;
+    }
+  }else{
+    accumulator=0;
+  }
+
+  const animationDt=
+    state==="paused"?0:dt;
+
+  for(const racer of racers){
+    renderCar(racer,animationDt);
+  }
+
+  if(state==="menu"){
+    menuTime+=dt;
+
+    menuCamera();
+  }
+  else if(
+    state==="racing"||
+    state==="countdown"
+  ){
+    followCamera(dt);
+
+    updateHUD(dt);
+  }
+
+  updateAudio();
+
+  sky.position.copy(camera.position);
+
+  renderer.render(scene,camera);
+}
+
+window.addEventListener("resize",()=>{
+  camera.aspect=innerWidth/innerHeight;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(
+    innerWidth,innerHeight
+  );
+});
+
+// ==========================================================
+// CHAMPIONSHIP LEVEL SELECTION
+// ==========================================================
+
+function campaignColor(number){
+
+  return "#"+
+    number.toString(16).padStart(6,"0");
+
+}
+
+function starText(amount){
+
+  return(
+    "★".repeat(amount)+
+    "☆".repeat(3-amount)
+  );
+
+}
+
+// ==========================================================
+// CIRCUIT MENU PREVIEW
+// ==========================================================
+
+function drawLevelPreview(config){
+
+  const canvas=$("levelPreview");
+
+  const ctx=canvas.getContext("2d");
+
+  const curve=generateCircuit(config);
+
+  const points=curve.getSpacedPoints(220);
+
+  let maxX=1;
+  let maxZ=1;
+
+  for(const p of points){
+
+    maxX=Math.max(maxX,Math.abs(p.x));
+
+    maxZ=Math.max(maxZ,Math.abs(p.z));
+
+  }
+
+  const scale=Math.min(
+    106/maxX,
+    84/maxZ
+  );
+
+  ctx.clearRect(
+    0,0,canvas.width,canvas.height
+  );
+
+  ctx.save();
+
+  ctx.translate(130,105);
+
+  ctx.lineJoin="round";
+  ctx.lineCap="round";
+
+  ctx.beginPath();
+
+  points.forEach((p,i)=>{
+
+    const x=p.x*scale;
+
+    const y=p.z*scale;
+
+    if(i===0){
+
+      ctx.moveTo(x,y);
+
+    }else{
+
+      ctx.lineTo(x,y);
+
+    }
+
+  });
+
+  ctx.closePath();
+
+  ctx.shadowColor=campaignColor(
+    config.world.crystal
+  );
+
+  ctx.shadowBlur=17;
+
+  ctx.strokeStyle=campaignColor(
+    config.world.crystal
+  );
+
+  ctx.lineWidth=13;
+
+  ctx.stroke();
+
+  ctx.shadowBlur=0;
+
+  ctx.strokeStyle="#20233c";
+
+  ctx.lineWidth=8;
+
+  ctx.stroke();
+
+  ctx.setLineDash([5,5]);
+
+  ctx.strokeStyle="#ffffffaa";
+
+  ctx.lineWidth=1.5;
+
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+
+  const start=points[0];
+
+  // Start marker.
+
+  ctx.fillStyle="#ffdf42";
+
+  ctx.beginPath();
+
+  ctx.arc(
+    start.x*scale,
+    start.z*scale,
+    6,
+    0,TAU
+  );
+
+  ctx.fill();
+
+  ctx.strokeStyle="#ffffff";
+
+  ctx.lineWidth=2;
+
+  ctx.stroke();
+
+  ctx.restore();
+
+  return Math.round(curve.getLength());
+
+}
+
+// ==========================================================
+// UPDATE CHAMPIONSHIP MENU
+// ==========================================================
+
+function refreshLevelMenu(){
+
+  const config=getLevelConfig(
+    selectedLevel
+  );
+
+  const world=config.world;
+
+  const completed=campaign.stars.filter(
+    stars=>stars>0
+  ).length;
+
+  const total=campaign.stars.reduce(
+    (sum,n)=>sum+n,
+    0
+  );
+
+  $("progressText").textContent=
+    completed+" / "+TOTAL_LEVELS+" COMPLETED";
+
+  $("totalStars").textContent=
+    "⭐ "+total+" / "+(TOTAL_LEVELS*3);
+
+  $("progressFill").style.width=
+    completed/TOTAL_LEVELS*100+"%";
+
+  $("worldIcon").textContent=world.icon;
+
+  $("worldName").textContent=world.name;
+
+  $("circuitName").textContent=
+    "LEVEL "+selectedLevel+
+    " — "+config.name;
+
+  $("worldCard").style.background=
+    `linear-gradient(
+      135deg,
+      ${campaignColor(world.sky)},
+      ${campaignColor(world.rock)}
+    )`;
+
+  const length=drawLevelPreview(config);
+
+  $("levelDetails").innerHTML=`
+
+    ${config.isBoss?"👑 WORLD FINAL · ":""}
+
+    ${selectedLevel===TOTAL_LEVELS
+      ?"ULTIMATE"
+      :world.difficulty}
+
+    <br>
+
+    🏁 ${config.laps} Laps
+    &nbsp;•&nbsp;
+    🛣️ ${length} m
+
+    <br>
+
+    ⚡ ${config.padCount} Boost Pads
+    &nbsp;•&nbsp;
+    🤖 7 Rivals
+
+  `;
+
+  $("worldPage").textContent=
+    "WORLD "+(displayedWorld+1)+
+    " / 10 — "+
+    worlds[displayedWorld].name;
+
+  $("levelGrid").innerHTML="";
+
+  const first=displayedWorld*2+1;
+
+  for(let i=0;i<2;i++){
+
+    const number=first+i;
+
+    const locked=
+      number>campaign.unlocked;
+
+    const stars=
+      campaign.stars[number-1];
+
+    const button=document.createElement(
+      "button"
+    );
+
+    button.className="levelButton";
+
+    if(locked){
+
+      button.classList.add("locked");
+
+      button.disabled=true;
+
+    }
+
+    if(stars>0){
+
+      button.classList.add("completed");
+
+    }
+
+    if(number===selectedLevel){
+
+      button.classList.add("selected");
+
+    }
+
+    button.innerHTML=`
+
+      ${locked?"🔒":number}
+
+      <span class="stars">
+        ${locked?"LV "+number:starText(stars)}
+      </span>
+
+    `;
+
+    button.title=getLevelConfig(
+      number
+    ).name;
+
+    button.onclick=()=>{
+
+      if(number>campaign.unlocked)return;
+
+      selectedLevel=number;
+
+      refreshLevelMenu();
+
+    };
+
+    $("levelGrid").appendChild(button);
+
+  }
+
+  $("qualification").textContent=
+    config.qualify===1
+
+      ?"👑 Finish in 1st place to win the championship!"
+
+      :"🏆 Finish in the top "+
+        config.qualify+
+        " to unlock the next level.";
+
+  $("start").textContent=
+    selectedLevel===TOTAL_LEVELS
+
+      ?"👑 START FINAL CHAMPIONSHIP"
+
+      :"▶ START LEVEL "+selectedLevel;
+
+  $("previousWorld").disabled=
+    displayedWorld===0;
+
+  $("nextWorld").disabled=
+    displayedWorld===9;
+
+  $("previousWorld").style.opacity=
+    displayedWorld===0?.35:1;
+
+  $("nextWorld").style.opacity=
+    displayedWorld===9?.35:1;
+
+  showBest();
+
+}
+
+// ==========================================================
+// WORLD NAVIGATION
+// ==========================================================
+
+$("previousWorld").onclick=()=>{
+
+  displayedWorld=Math.max(
+    0,displayedWorld-1
+  );
+
+  const first=displayedWorld*2+1;
+
+  if(first<=campaign.unlocked){
+
+    selectedLevel=first;
+
+  }
+
+  refreshLevelMenu();
+
+};
+
+$("nextWorld").onclick=()=>{
+
+  displayedWorld=Math.min(
+    9,displayedWorld+1
+  );
+
+  const first=displayedWorld*2+1;
+
+  if(first<=campaign.unlocked){
+
+    selectedLevel=first;
+
+  }
+
+  refreshLevelMenu();
+
+};
+
+// ==========================================================
+// LOAD ANOTHER LEVEL
+// ==========================================================
+
+function loadLevel(number){
+
+  if(
+    number<1||
+    number>TOTAL_LEVELS||
+    number>campaign.unlocked
+  ){
+    return;
+  }
+
+  selectedLevel=number;
+
+  if(number===currentLevel){
+
+    startGame();
+
+    return;
+
+  }
+
+  const url=new URL(location.href);
+
+  url.searchParams.set(
+    "level",
+    String(number)
+  );
+
+  url.searchParams.set(
+    "play",
+    "1"
+  );
+
+  url.searchParams.set(
+    "color",
+    String(player.color)
+  );
+
+  location.replace(url.href);
+
+}
+
+// Override the original start button.
+
+$("start").onclick=()=>{
+
+  loadLevel(selectedLevel);
+
+};
+
+$("nextLevel").onclick=()=>{
+
+  if(currentLevel<TOTAL_LEVELS){
+
+    loadLevel(currentLevel+1);
+
+  }
+
+};
+
+// ==========================================================
+// RESET PROGRESS
+// ==========================================================
+
+$("resetProgress").onclick=()=>{
+
+  const confirmed=confirm(
+    "Reset all championship levels, stars and records?"
+  );
+
+  if(!confirmed)return;
+
+  campaign={
+
+    unlocked:1,
+
+    stars:Array(TOTAL_LEVELS).fill(0)
+
+  };
+
+  saveChampionship();
+
+  try{
+
+    for(let i=1;i<=TOTAL_LEVELS;i++){
+      localStorage.removeItem(
+        "aether-v3-best-level-"+i
+      );
+    }
+
+  }catch(error){}
+
+  const url=new URL(location.href);
+
+  url.searchParams.delete("level");
+
+  url.searchParams.delete("play");
+
+  url.searchParams.delete("color");
+
+  location.replace(url.href);
+
+};
+
+// ==========================================================
+// RESTORE SELECTED CAR
+// ==========================================================
+
+const gameParameters=
+  new URLSearchParams(location.search);
+
+const restoredColor=
+  Number(gameParameters.get("color"));
+
+const restoredColorIndex=
+  playerColors.indexOf(restoredColor);
+
+if(restoredColorIndex>=0){
+
+  document.querySelectorAll(".color")
+    [restoredColorIndex]?.click();
+
+}
+
+// Restore the audio context on the first user gesture
+// following an automatic next-level page load.
+
+function activateCampaignAudio(){
+
+  if(audio?.state==="suspended"){
+
+    audio.resume().catch(()=>{});
+
+  }
+
+}
+
+window.addEventListener(
+  "pointerdown",
+  activateCampaignAudio
+);
+
+window.addEventListener(
+  "keydown",
+  activateCampaignAudio
+);
+
+// ==========================================================
+// INITIALIZE MENU
+// ==========================================================
+
+refreshLevelMenu();
+
+if(gameParameters.get("play")==="1"){
+
+  selectedLevel=currentLevel;
+
+  const cleanURL=new URL(location.href);
+
+  cleanURL.searchParams.delete("play");
+
+  try{
+
+    history.replaceState(
+      null,
+      "",
+      cleanURL.href
+    );
+
+  }catch(error){}
+
+  startGame();
+
+}
+
+requestAnimationFrame(animate);
+
+</script>
+
+</body>
+</html>
